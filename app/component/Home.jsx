@@ -93,6 +93,7 @@ export default function Hero() {
           background: #f4faf6;
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
           overflow: hidden;
+          padding-bottom: 26px;
           position: relative;
         }
 
@@ -225,7 +226,10 @@ export default function Hero() {
         .trend-tag:hover { background: #fff; border-color: #1a7a48; color: #0f4527; }
 
         /* ════════ Curved image strip ════════ */
-        .hero-strip-wrap { position: relative; z-index: 1; flex-shrink: 0; }
+        .hero-strip-wrap {
+          position: relative; z-index: 1; flex-shrink: 0;
+          margin-top: clamp(-56px, -4vw, -24px);
+        }
         .hero-curve {
           position: absolute; top: -1px; left: -2%; right: -2%;
           height: clamp(22px, 3vw, 44px);
@@ -238,10 +242,32 @@ export default function Hero() {
           max-width: 1240px; margin: 0 auto;
           padding: 0 clamp(10px, 3vw, 28px);
           height: clamp(150px, 24vh, 270px);
+          perspective: 1200px;
+          transform-style: preserve-3d;
         }
         .strip-panel {
           position: relative; overflow: hidden; border-radius: 4px;
           background: #dceae2; cursor: pointer;
+          box-shadow: 0 22px 44px rgba(10,31,20,0.22), 0 6px 14px rgba(10,31,20,0.1);
+          transform-style: preserve-3d;
+          transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s ease;
+        }
+        .strip-panel:nth-child(1) {
+          transform: rotateY(8deg) rotateX(3deg) translateY(5px);
+          transform-origin: right center;
+        }
+        .strip-panel:nth-child(2) {
+          transform: translateY(-14px) translateZ(30px) scale(1.02);
+          z-index: 2;
+        }
+        .strip-panel:nth-child(3) {
+          transform: rotateY(-8deg) rotateX(3deg) translateY(5px);
+          transform-origin: left center;
+        }
+        .strip-panel:hover {
+          transform: translateY(-22px) translateZ(50px) rotateX(0) rotateY(0) scale(1.03);
+          box-shadow: 0 30px 60px rgba(10,31,20,0.28), 0 8px 18px rgba(10,31,20,0.12);
+          z-index: 3;
         }
         .strip-image {
           position: absolute; inset: 0;
@@ -268,6 +294,9 @@ export default function Hero() {
         @media (max-width: 860px) {
           .hero-head { padding: 24px 18px 28px; }
           .hero-strip { height: clamp(130px, 20vh, 210px); }
+          .strip-panel:nth-child(1) { transform: rotateY(4deg) rotateX(2deg) translateY(3px); }
+          .strip-panel:nth-child(2) { transform: translateY(-8px) translateZ(16px); }
+          .strip-panel:nth-child(3) { transform: rotateY(-4deg) rotateX(2deg) translateY(3px); }
           .strip-label { left: 10px; bottom: 10px; }
         }
 
@@ -282,7 +311,7 @@ export default function Hero() {
 
         @media (prefers-reduced-motion: reduce) {
           .hero-cta, .hero-cta-ghost, .search-row { transition: none; }
-          .strip-image { transition: none; }
+          .strip-panel, .strip-image { transition: none; }
         }
       `}</style>
 
