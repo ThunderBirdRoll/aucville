@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import {
-  Gavel, PlusCircle, ClipboardList, ShoppingCart,
+  PlusCircle, ClipboardList, ShoppingCart,
   LogIn, User, Home, LogOut, ShoppingBag
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
@@ -52,7 +52,7 @@ export default function Navbar() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         .topbar {
@@ -60,59 +60,65 @@ export default function Navbar() {
           height: 62px;
           display: flex; align-items: center;
           padding: 0 clamp(16px, 4vw, 40px);
-          gap: 10px;
+          gap: 12px;
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
-          background: rgba(255,255,255,0.75);
-          backdrop-filter: blur(20px) saturate(180%);
-          -webkit-backdrop-filter: blur(20px) saturate(180%);
-          border-bottom: 1px solid rgba(82,183,136,0.14);
-          transition: box-shadow .25s ease, background .25s ease;
+          background: rgba(255,255,255,0.86);
+          backdrop-filter: blur(18px) saturate(160%);
+          -webkit-backdrop-filter: blur(18px) saturate(160%);
+          border-bottom: 1px solid rgba(10,31,20,0.07);
+          transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
           overflow: visible; /* keep dropdown from being clipped */
         }
         .topbar.scrolled {
-          background: rgba(255,255,255,0.92);
-          box-shadow: 0 1px 0 rgba(82,183,136,0.1), 0 8px 32px rgba(27,58,45,0.07);
+          background: rgba(255,255,255,0.96);
+          border-bottom-color: rgba(26,122,72,0.18);
+          box-shadow: 0 8px 30px rgba(10,31,20,0.06);
         }
 
         /* ── Logo ── */
         .logo-wrap {
-          display: flex; align-items: center; gap: 9px;
+          display: flex; align-items: center; gap: 10px;
           text-decoration: none; flex-shrink: 0; cursor: pointer;
         }
         .logo-mark {
-          width: 34px; height: 34px;
+          width: 34px; height: 34px; border-radius: 10px;
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0;
+          background: linear-gradient(135deg, #0a1f14, #1a7a48);
+          box-shadow: 0 6px 16px rgba(10,31,20,0.18);
+        }
+        .logo-mark img {
+          width: 22px; height: 22px; object-fit: contain;
+          filter: brightness(0) invert(1);
         }
         .logo-text {
-          font-size: 17px; font-weight: 700; color: #0a1f14;
-          letter-spacing: -0.4px; font-family: 'Inter', sans-serif;
+          font-size: 18px; font-weight: 800; color: #0a1f14;
+          letter-spacing: -0.8px; font-family: 'Inter', sans-serif;
         }
         .logo-text em {
-          font-family: 'Fraunces', Georgia, serif;
-          font-style: italic; font-weight: 400;
+          font-style: normal; font-weight: 800;
           color: #1a7a48;
         }
 
         /* ── Desktop nav ── */
         .desktop-nav {
-          display: flex; align-items: center; gap: 1px;
-          margin-left: 20px;
+          display: flex; align-items: center; gap: 4px;
+          margin-left: 24px;
         }
         .nav-link {
           display: flex; align-items: center; gap: 6px;
-          padding: 6px 12px; border-radius: 8px;
-          font-size: 13px; font-weight: 500; color: #5c6b62;
+          padding: 8px 13px; border-radius: 999px;
+          font-size: 12.5px; font-weight: 500; color: #5c6b62;
           text-decoration: none; cursor: pointer;
           font-family: inherit; white-space: nowrap; border: none;
           background: transparent;
-          transition: background .14s, color .14s;
+          transition: background .16s, color .16s;
         }
-        .nav-link:hover { background: rgba(82,183,136,0.1); color: #0a1f14; }
+        .nav-link:hover { background: rgba(26,122,72,0.08); color: #0f4527; }
         .nav-link.active {
-          background: rgba(10,31,20,0.07); color: #0a1f14; font-weight: 600;
+          background: #0a1f14; color: #ffffff; font-weight: 600;
         }
-        .nav-link svg { opacity: .6; flex-shrink: 0; transition: opacity .14s; }
+        .nav-link svg { opacity: .55; flex-shrink: 0; transition: opacity .16s; }
         .nav-link:hover svg, .nav-link.active svg { opacity: 1; }
 
         .topbar-spacer { flex: 1; }
@@ -121,28 +127,30 @@ export default function Navbar() {
         .login-btn {
           display: flex; align-items: center; gap: 7px;
           background: #0a1f14; color: #fff;
-          border: none; border-radius: 10px;
+          border: none; border-radius: 999px;
           padding: 0 18px; height: 36px;
           font-size: 13px; font-weight: 600;
           cursor: pointer; font-family: inherit;
-          transition: background .15s; white-space: nowrap; flex-shrink: 0;
+          box-shadow: 0 6px 16px rgba(10,31,20,0.14);
+          transition: background .15s, transform .15s; white-space: nowrap; flex-shrink: 0;
         }
-        .login-btn:hover { background: #1a7a48; }
+        .login-btn:hover { background: #1a7a48; transform: translateY(-1px); }
         .login-btn:active { transform: scale(0.97); }
 
         /* ── Profile button + dropdown ── */
         .profile-wrap { position: relative; }
         .profile-btn {
           width: 36px; height: 36px; border-radius: 50%;
-          background: #0a1f14; color: #fff; border: 2px solid transparent;
+          background: #0a1f14; color: #fff; border: 2px solid rgba(26,122,72,0.22);
           cursor: pointer; display: flex; align-items: center; justify-content: center;
           font-size: 13px; font-weight: 700; font-family: inherit;
           overflow: hidden; flex-shrink: 0;
-          transition: border-color .15s, box-shadow .15s;
+          transition: border-color .15s, box-shadow .15s, transform .15s;
         }
         .profile-btn:hover {
-          border-color: #52B788;
-          box-shadow: 0 0 0 3px rgba(82,183,136,0.2);
+          border-color: #1a7a48;
+          box-shadow: 0 0 0 3px rgba(26,122,72,0.16);
+          transform: translateY(-1px);
         }
         .profile-btn img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -215,10 +223,11 @@ export default function Navbar() {
         .bottom-tabs {
           display: none;
           position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
-          background: rgba(255,255,255,0.88);
-          backdrop-filter: blur(20px) saturate(180%);
-          -webkit-backdrop-filter: blur(20px) saturate(180%);
-          border-top: 1px solid rgba(82,183,136,0.14);
+          background: rgba(255,255,255,0.94);
+          backdrop-filter: blur(18px) saturate(160%);
+          -webkit-backdrop-filter: blur(18px) saturate(160%);
+          border-top: 1px solid rgba(10,31,20,0.07);
+          box-shadow: 0 -8px 26px rgba(10,31,20,0.05);
           padding-bottom: env(safe-area-inset-bottom, 0px);
         }
         .bottom-tabs-inner { display: flex; height: 60px; align-items: stretch; }
@@ -237,16 +246,16 @@ export default function Navbar() {
           border-radius: 20px;
           transition: background .15s;
         }
-        .tab-item.active .tab-icon-wrap { background: rgba(10,31,20,0.08); }
+        .tab-item.active .tab-icon-wrap { background: rgba(26,122,72,0.12); }
         .tab-item svg { width: 20px; height: 20px; stroke: #9ab0a2; stroke-width: 1.8; transition: stroke .15s; }
-        .tab-item.active svg { stroke: #0a1f14; stroke-width: 2.2; }
+        .tab-item.active svg { stroke: #1a7a48; stroke-width: 2.2; }
         .tab-label {
           font-size: 9.5px; font-weight: 500; color: #9ab0a2;
           letter-spacing: 0.1px; text-align: center;
           line-height: 1.2; max-width: 64px;
           transition: color .15s;
         }
-        .tab-item.active .tab-label { color: #0a1f14; font-weight: 700; }
+        .tab-item.active .tab-label { color: #1a7a48; font-weight: 700; }
 
         @media (max-width: 768px) {
           .desktop-nav { display: none; }
@@ -272,7 +281,7 @@ export default function Navbar() {
         {/* Logo */}
         <div className="logo-wrap" onClick={() => router.push("/")}>
           <div className="logo-mark">
-            <img size={17} src="/logo.png" />
+            <img src="/logo.png" alt="" />
           </div>
           <span className="logo-text">Auc<em>ville</em></span>
         </div>

@@ -84,7 +84,7 @@ export default function Hero() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600;700;800&display=swap');
 
         .hero {
           min-height: calc(100svh - 62px);
@@ -113,17 +113,17 @@ export default function Hero() {
         }
 
         h1.hero-h1 {
-          font-family: 'Fraunces', Georgia, serif;
-          font-size: clamp(38px, 6vw, 66px);
-          font-weight: 400;
+          font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+          font-size: clamp(44px, 7vw, 78px);
+          font-weight: 800;
           color: #0a1f14;
-          line-height: 1.08;
-          letter-spacing: -1.2px;
+          line-height: 1.05;
+          letter-spacing: -3px;
           margin: 0 0 16px;
         }
         h1.hero-h1 em {
-          font-style: italic;
-          font-weight: 400;
+          font-style: normal;
+          font-weight: 800;
           color: #1a7a48;
         }
 
