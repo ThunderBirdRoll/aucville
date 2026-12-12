@@ -12,12 +12,29 @@ export async function POST(req) {
 
     const { paymentIntentId, orderId } = await req.json();
 
+    if (!paymentIntentId || !orderId) {
+      return Response.json(
+        { error: "paymentIntentId and orderId are required" },
+        { status: 400 }
+      );
+    }
+
     // Verify payment with Stripe
     const payment = await stripe.paymentIntents.retrieve(paymentIntentId);
 
     if (payment.status !== "succeeded") {
       return Response.json(
         { error: "Payment not completed" },
+        { status: 400 }
+      );
+    }
+
+    // ── Binding check: this PaymentIntent must belong to THIS order ──
+    // (prevents a succeeded PI from another order with the same amount
+    //  from marking this order as paid)
+    if (payment.metadata?.orderId !== orderId) {
+      return Response.json(
+        { error: "Payment does not match this order" },
         { status: 400 }
       );
     }

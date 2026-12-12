@@ -254,7 +254,7 @@ export default function Hero() {
           transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s ease;
         }
         .strip-panel:nth-child(1) {
-          transform: rotateY(6deg) translateZ(-24px) scale(0.985);
+          transform: rotateY(6deg) translateZ(-24px);
           z-index: 1;
         }
         .strip-panel:nth-child(2) {
@@ -262,44 +262,43 @@ export default function Hero() {
           z-index: 3;
         }
         .strip-panel:nth-child(3) {
-          transform: rotateY(-6deg) translateZ(-24px) scale(0.985);
+          transform: rotateY(-6deg) translateZ(-24px);
           z-index: 1;
         }
         .strip-panel:nth-child(1):hover {
-          transform: rotateY(0deg) translateZ(40px) scale(1);
+          transform: rotateY(0deg) translateZ(40px);
           box-shadow: 0 34px 64px rgba(10,31,20,0.26);
           z-index: 4;
         }
         .strip-panel:nth-child(2):hover {
-          transform: translateZ(60px) scale(1.02);
+          transform: translateZ(60px);
           box-shadow: 0 36px 68px rgba(10,31,20,0.28);
           z-index: 4;
         }
         .strip-panel:nth-child(3):hover {
-          transform: rotateY(0deg) translateZ(40px) scale(1);
+          transform: rotateY(0deg) translateZ(40px);
           box-shadow: 0 34px 64px rgba(10,31,20,0.26);
           z-index: 4;
         }
         .strip-image {
           position: absolute; inset: 0;
           background-size: cover; background-position: center;
-          transition: transform .7s cubic-bezier(.2,.7,.2,1);
         }
-        .strip-panel:hover .strip-image { transform: scale(1.06); }
+        /* bottom fade — mirror of the top #f4faf6 curve */
         .strip-panel::after {
-          content: ''; position: absolute; inset: 0;
-          background: linear-gradient(180deg, rgba(10,31,20,0.02) 35%, rgba(10,31,20,0.55) 100%);
+          content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
+          background: linear-gradient(0deg, #f4faf6 0%, rgba(244,250,246,0.92) 26%, rgba(244,250,246,0) 100%);
         }
         .strip-label {
-          position: absolute; left: 16px; bottom: 14px; z-index: 1;
-          color: #ffffff; font-family: 'Inter', 'Helvetica Neue', sans-serif;
-          font-weight: 700; text-shadow: 0 2px 10px rgba(10,31,20,0.45);
+          position: absolute; left: 16px; bottom: 12px; z-index: 2;
+          color: #0a1f14; font-family: 'Inter', 'Helvetica Neue', sans-serif;
+          font-weight: 700;
           font-size: clamp(13px, 1.5vw, 18px); letter-spacing: 0.2px;
         }
         .strip-label span {
           display: block; font-family: 'Inter', sans-serif;
           font-size: 9.5px; letter-spacing: 1.6px; text-transform: uppercase;
-          color: rgba(255,255,255,0.8); margin-bottom: 3px; font-weight: 500;
+          color: rgba(10,31,20,0.55); margin-bottom: 3px; font-weight: 600;
         }
         .strip-panel:focus-visible { outline: 2px solid #1a7a48; outline-offset: 3px; }
 

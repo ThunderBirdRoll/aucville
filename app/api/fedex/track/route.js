@@ -10,22 +10,22 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const PLATFORM_FEE_PERCENT = 7; // platform keeps 7%
 const MIN_DAYS = 12;
-const MAX_DAYS = 17;
 
 async function payoutPickupScheduledOrders() {
     await connectDB();
 
     const now = Date.now();
- 
-    const minCutoff = new Date(now - MAX_DAYS * 24 * 60 * 60 * 1000); 
-    const maxCutoff = new Date(now - MIN_DAYS * 24 * 60 * 60 * 1000); 
 
-   
+    // Pay every pickup_scheduled order that is at least MIN_DAYS old.
+    // (No upper bound — an order older than the window must still get paid,
+    // otherwise a missed cron run would lock it out forever.)
+    const payoutCutoff = new Date(now - MIN_DAYS * 24 * 60 * 60 * 1000);
+
     const orders = await Order.find({
         status: "pickup_scheduled",
-        createdAt: { $gte: minCutoff, $lte: maxCutoff },
-        stripeTransferId: null, 
-    }).populate("senderId"); zz
+        createdAt: { $lte: payoutCutoff },
+        stripeTransferId: null,
+    }).populate("senderId");
 
     const results = [];
 
