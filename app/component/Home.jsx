@@ -314,6 +314,13 @@ export default function Hero() {
           .search-btn { height: 36px; padding: 0 16px; }
         }
 
+        @media (max-height: 760px) {
+          .hero-head { padding-top: 18px; padding-bottom: 20px; }
+          .subtext { margin-bottom: 20px; }
+          .hero-search { margin-top: 20px; }
+          .hero-strip-wrap { padding-bottom: 20px; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
           .hero-cta, .hero-cta-ghost, .search-row { transition: none; }
           .strip-panel, .strip-image { transition: none; }

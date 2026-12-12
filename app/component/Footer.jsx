@@ -32,180 +32,152 @@ export default function Footer() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         *, *::before, *::after { box-sizing: border-box; }
 
-        @keyframes pulse {
-          0%,100% { opacity:1; transform:scale(1); }
-          50%      { opacity:0.3; transform:scale(0.75); }
-        }
-        @keyframes barShimmer {
-          0%,100% { background-position:0% 50%; }
-          50%      { background-position:100% 50%; }
-        }
         @keyframes ftSlideUp {
-          from { opacity:0; transform:translateY(20px); }
-          to   { opacity:1; transform:translateY(0); }
+          from { opacity: 0; transform: translateY(18px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
 
         .ft {
-          background: #fff;
-          font-family: 'DM Sans','Helvetica Neue',sans-serif;
-          border-top: 0.5px solid #E5E7EB;
+          background: #0a1f14;
+          color: #ffffff;
+          font-family: 'Inter', 'Helvetica Neue', sans-serif;
           position: relative;
           overflow: hidden;
         }
-
-        /* subtle bg texture */
         .ft::before {
           content: '';
-          position: absolute;
-          inset: 0;
-          background: radial-gradient(ellipse at 90% 0%,
-            rgba(82,183,136,0.07) 0%,
-            transparent 60%);
+          position: absolute; inset: 0;
+          background:
+            radial-gradient(ellipse 55% 70% at 88% -10%, rgba(82,183,136,0.16), transparent 62%),
+            radial-gradient(ellipse 45% 60% at 0% 110%, rgba(26,122,72,0.12), transparent 65%);
           pointer-events: none;
         }
 
         .ft-accent {
-          height: 2.5px;
-          background: linear-gradient(90deg, #1B3A2D 0%, #52B788 55%, #a7f3d0 100%);
-          background-size: 200% 100%;
-          animation: barShimmer 5s ease infinite;
+          height: 3px; width: 100%;
+          background: linear-gradient(90deg, #1a7a48 0%, #52B788 55%, #b7e4cd 100%);
         }
 
         .ft-wrap {
-          max-width: 1100px; margin: 0 auto;
-          padding: clamp(36px,5vw,56px) clamp(18px,5vw,48px) clamp(22px,4vw,34px);
+          max-width: 1120px; margin: 0 auto;
+          padding: clamp(44px, 6vw, 72px) clamp(18px, 5vw, 48px) 26px;
           position: relative; z-index: 1;
         }
 
-        /* ── animation ── */
         .ft-anim { opacity: 0; }
-        .ft-anim.go {
-          animation: ftSlideUp .6s cubic-bezier(.22,.68,0,1.15) forwards;
-        }
+        .ft-anim.go { animation: ftSlideUp .6s cubic-bezier(.22,.68,0,1.1) forwards; }
         .ft-anim.go.d1 { animation-delay: .04s; }
         .ft-anim.go.d2 { animation-delay: .11s; }
         .ft-anim.go.d3 { animation-delay: .18s; }
         .ft-anim.go.d4 { animation-delay: .25s; }
 
-        /* ── grid ── */
         .ft-grid {
           display: grid;
-          grid-template-columns: 1.5fr 1fr 1fr 1fr;
-          gap: 40px;
-          padding-bottom: clamp(28px,4vw,40px);
+          grid-template-columns: 1.5fr 1fr 1fr 1.15fr;
+          gap: clamp(24px, 4vw, 48px);
+          padding-bottom: clamp(30px, 4vw, 44px);
         }
 
         /* ── brand ── */
         .ft-logo {
-          font-size: clamp(19px,2vw,24px); font-weight: 700;
-          color: #0a1f14; letter-spacing: -0.5px;
-          cursor: pointer; margin-bottom: 12px; display: inline-block;
+          font-size: 24px; font-weight: 800; letter-spacing: -0.8px;
+          color: #ffffff; cursor: pointer; margin-bottom: 14px;
+          display: inline-block;
         }
-        .ft-logo span { color: #2D6A4F; }
+        .ft-logo span { color: #52B788; }
         .ft-tagline {
-          font-size: 13px; color: #6B7280; font-weight: 300;
-          line-height: 1.75; max-width: 260px; margin-bottom: 20px;
+          font-size: 13px; color: rgba(255,255,255,0.6);
+          line-height: 1.75; max-width: 270px; margin-bottom: 20px;
         }
         .ft-live-badge {
-          display: inline-flex; align-items: center; gap: 7px;
-          border: 0.5px solid rgba(82,183,136,0.35);
-          border-radius: 20px; padding: 5px 13px;
-          font-size: 11px; color: #1B3A2D; font-weight: 500;
-          background: rgba(82,183,136,0.06);
+          display: inline-flex; align-items: center; gap: 8px;
+          border: 1px solid rgba(82,183,136,0.3);
+          background: rgba(82,183,136,0.1);
+          border-radius: 999px; padding: 6px 14px;
+          font-size: 11px; color: #b7e4cd; font-weight: 500;
           letter-spacing: 0.2px;
         }
         .ft-live-dot {
           width: 6px; height: 6px; border-radius: 50%;
           background: #52B788; flex-shrink: 0;
-          animation: pulse 1.6s ease-in-out infinite;
+          box-shadow: 0 0 0 4px rgba(82,183,136,0.14);
         }
 
         /* ── nav columns ── */
         .ft-col-title {
-          font-size: 10.5px; font-weight: 600; color: #1B3A2D;
-          text-transform: uppercase; letter-spacing: 1.3px;
-          margin-bottom: 14px;
+          font-size: 10.5px; font-weight: 700; color: #52B788;
+          text-transform: uppercase; letter-spacing: 1.5px;
+          margin-bottom: 16px;
         }
-        .ft-links { display: flex; flex-direction: column; gap: 11px; }
+        .ft-links { display: flex; flex-direction: column; gap: 12px; }
         .ft-link {
-          font-size: 13px; font-weight: 300; color: #4B5563;
-          cursor: pointer; transition: color .15s, padding-left .15s;
+          font-size: 13px; font-weight: 400;
+          color: rgba(255,255,255,0.68);
+          cursor: pointer; transition: color .15s, transform .15s;
           background: none; border: none; padding: 0;
           font-family: inherit; text-align: left;
         }
-        .ft-link:hover { color: #1B3A2D; padding-left: 4px; }
+        .ft-link:hover { color: #ffffff; transform: translateX(3px); }
 
-        /* ── newsletter / cta card ── */
+        /* ── help card ── */
         .ft-cta {
-          background: #F9FAFB;
-          border: 0.5px solid #E5E7EB;
+          background: rgba(255,255,255,0.06);
+          border: 1px solid rgba(82,183,136,0.22);
           border-radius: 16px;
-          padding: 18px 16px;
+          padding: 20px 18px;
         }
-        .ft-cta-title { font-size: 13px; font-weight: 500; color: #111827; margin-bottom: 4px; }
-        .ft-cta-sub   { font-size: 12px; color: #6B7280; line-height: 1.6; margin-bottom: 14px; font-weight: 300; }
+        .ft-cta-title { font-size: 13.5px; font-weight: 600; color: #ffffff; margin-bottom: 6px; }
+        .ft-cta-sub { font-size: 12px; color: rgba(255,255,255,0.58); line-height: 1.6; margin-bottom: 16px; }
         .ft-cta-btn {
           width: 100%;
-          background: #1B3A2D; color: #D8F0E6;
-          border: none; border-radius: 9px;
-          padding: 9px 14px; font-size: 12.5px;
-          font-weight: 400; font-family: inherit;
-          cursor: pointer; transition: background .15s;
+          background: #52B788; color: #062014;
+          border: none; border-radius: 999px;
+          padding: 10px 16px; font-size: 12.5px;
+          font-weight: 700; font-family: inherit;
+          cursor: pointer; transition: background .15s, transform .15s;
           text-align: center;
         }
-        .ft-cta-btn:hover { background: #2D6A4F; }
+        .ft-cta-btn:hover { background: #7fd3a9; transform: translateY(-1px); }
 
-        /* ── divider ── */
-        .ft-hr {
-          height: 0.5px; background: #E5E7EB; margin-bottom: 20px;
-        }
+        .ft-hr { height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 20px; }
 
-        /* ── bottom bar ── */
         .ft-bottom {
           display: flex; align-items: center;
           justify-content: space-between;
           gap: 16px; flex-wrap: wrap;
         }
-        .ft-copy {
-          font-size: 12px; color: #9CA3AF; font-weight: 300;
-        }
-        .ft-copy strong { color: #374151; font-weight: 500; }
+        .ft-copy { font-size: 12px; color: rgba(255,255,255,0.42); }
+        .ft-copy strong { color: rgba(255,255,255,0.85); font-weight: 600; }
 
-        /* ── socials — no bg, just icon + underline on hover ── */
-        .ft-socials { display: flex; gap: 18px; align-items: center; }
+        .ft-socials { display: flex; gap: 14px; align-items: center; }
         .ft-social {
-          background: none; border: none; padding: 0;
-          color: #9CA3AF; cursor: pointer;
-          display: flex; align-items: center;
-          transition: color .15s, transform .15s;
-          position: relative;
+          width: 34px; height: 34px;
+          display: flex; align-items: center; justify-content: center;
+          background: rgba(255,255,255,0.05);
+          border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 50%;
+          color: rgba(255,255,255,0.6); cursor: pointer;
+          transition: color .15s, border-color .15s, background .15s, transform .15s;
         }
-        .ft-social::after {
-          content: '';
-          position: absolute; bottom: -3px; left: 0; right: 0;
-          height: 1px; background: #52B788;
-          transform: scaleX(0); transform-origin: left;
-          transition: transform .2s ease;
+        .ft-social:hover {
+          color: #ffffff; background: rgba(82,183,136,0.14);
+          border-color: rgba(82,183,136,0.4); transform: translateY(-2px);
         }
-        .ft-social:hover { color: #1B3A2D; transform: translateY(-1px); }
-        .ft-social:hover::after { transform: scaleX(1); }
 
-        /* ── responsive ── */
         @media (max-width: 860px) {
           .ft-grid { grid-template-columns: 1.2fr 1fr 1fr; gap: 28px; }
           .ft-grid > .ft-cta-col { display: none; }
         }
         @media (max-width: 600px) {
-          .ft-grid { grid-template-columns: 1fr 1fr; gap: 24px 18px; }
+          .ft-grid { grid-template-columns: 1fr 1fr; gap: 26px 18px; }
           .ft-grid > .ft-brand-col { grid-column: 1 / -1; }
-          .ft-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
+          .ft-bottom { flex-direction: column; align-items: flex-start; gap: 14px; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .ft-anim { opacity:1; animation:none !important; }
-          .ft-accent, .ft-live-dot { animation:none; }
+          .ft-anim { opacity: 1; animation: none !important; }
         }
       `}</style>
 
@@ -223,7 +195,7 @@ export default function Footer() {
               <p className="ft-tagline">
                 Real-time bidding on thousands of items. Verified sellers, every purchase protected.
               </p>
-             
+              <span className="ft-live-badge"><span className="ft-live-dot" /> Live auctions, 24/7</span>
             </div>
 
             {/* Browse */}
@@ -250,7 +222,7 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* CTA card — hidden on tablet/mobile via CSS */}
+            {/* Help card */}
             <div className={`ft-cta-col ft-anim ${visible ? "go d4" : ""}`}>
               <div className="ft-col-title">Need help?</div>
               <div className="ft-cta">
@@ -274,13 +246,11 @@ export default function Footer() {
             </div>
 
             <div className="ft-socials">
-              {/* X / Twitter */}
               <button className="ft-social" aria-label="Twitter">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.63 5.905-5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                 </svg>
               </button>
-              {/* Instagram */}
               <button className="ft-social" aria-label="Instagram">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <rect x="2" y="2" width="20" height="20" rx="5"/>
@@ -288,7 +258,6 @@ export default function Footer() {
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
                 </svg>
               </button>
-              {/* LinkedIn */}
               <button className="ft-social" aria-label="LinkedIn">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7H10v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/>
