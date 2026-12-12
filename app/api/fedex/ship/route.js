@@ -64,7 +64,12 @@ export async function POST(req) {
                         companyName: "Auction Seller",
                     },
                     address: {
-                        streetLines: [order.senderAddress.addressline1],
+                        // FedEx: streetLines is an array (max 3 lines, 35 chars each).
+                        // Suite/apt goes in line 2 — FedEx cannot add it itself.
+                        streetLines: [
+                            order.senderAddress.addressline1,
+                            order.senderAddress.addressline2,
+                        ].filter(Boolean),
                         city: order.senderAddress.city,
                         stateOrProvinceCode: order.senderAddress.state,
                         postalCode: order.senderAddress.zip,
@@ -81,7 +86,10 @@ export async function POST(req) {
                             companyName: "Auction Buyer",
                         },
                         address: {
-                            streetLines: [order.receiverAddress.addressline1],
+                            streetLines: [
+                                order.receiverAddress.addressline1,
+                                order.receiverAddress.addressline2,
+                            ].filter(Boolean),
                             city: order.receiverAddress.city,
                             stateOrProvinceCode: order.receiverAddress.state,
                             postalCode: order.receiverAddress.zip,

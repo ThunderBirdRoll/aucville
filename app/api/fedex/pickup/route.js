@@ -60,7 +60,8 @@ export async function POST(req) {
                     },
                     address: {
                         streetLines: [
-                            order.senderAddress.addressline1
+                            order.senderAddress.addressline1,
+                            order.senderAddress.addressline2,
                         ].filter(Boolean),
                         city: order.senderAddress.city,
                         stateOrProvinceCode: order.senderAddress.state,
@@ -135,6 +136,7 @@ export async function POST(req) {
 
                 const addressLine = [
                     order.senderAddress.addressline1,
+                    order.senderAddress.addressline2,
                     order.senderAddress.city,
                     order.senderAddress.state,
                     order.senderAddress.zip,

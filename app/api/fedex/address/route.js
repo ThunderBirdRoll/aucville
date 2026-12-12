@@ -36,8 +36,11 @@ export async function POST(req) {
 
         const token = await getFedexToken();
 
+        // FedEx: suite/apt must be sent explicitly — the Address Validation API
+        // cannot add secondary address information on its own.
         const streetLines = [
             addressToValidate.addressline1,
+            addressToValidate.addressline2,
         ].filter(Boolean);
 
         const payload = {
