@@ -90,7 +90,8 @@ export default function Hero() {
           min-height: calc(100svh - 62px);
           display: flex;
           flex-direction: column;
-          background: #f4faf6;
+          /* fade into the white section below — no sharp boundary line */
+          background: linear-gradient(180deg, #f4faf6 0%, #f4faf6 calc(100% - 64px), #ffffff 100%);
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
           overflow: hidden;
           position: relative;
@@ -107,10 +108,17 @@ export default function Hero() {
           flex: 1;
           display: flex; flex-direction: column; justify-content: center;
           max-width: 880px; width: 100%; margin: 0 auto;
-          padding: 30px 20px 36px;
+          padding: 18px 20px 22px;
           text-align: center;
           position: relative; z-index: 1;
         }
+
+        .hero-kicker {
+          font-size: clamp(13px, 1.5vw, 17px);
+          font-weight: 700; letter-spacing: 0.2px;
+          color: #0a1f14; margin: 0 0 8px;
+        }
+        .hero-kicker em { font-style: normal; color: #1a7a48; }
 
         h1.hero-h1 {
           font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
@@ -119,7 +127,7 @@ export default function Hero() {
           color: #0a1f14;
           line-height: 1.05;
           letter-spacing: -3px;
-          margin: 0 0 16px;
+          margin: 0 0 8px;
         }
         h1.hero-h1 em {
           font-style: normal;
@@ -130,7 +138,7 @@ export default function Hero() {
         .subtext {
           font-size: clamp(13px, 1.5vw, 15px);
           color: #3d5246; max-width: 540px;
-          line-height: 1.8; margin: 0 auto 28px;
+          line-height: 1.8; margin: 0 auto 12px;
           font-weight: 400; letter-spacing: 0.1px;
         }
 
@@ -152,7 +160,7 @@ export default function Hero() {
           background: #1a7a48; transform: translateY(-2px);
           box-shadow: 0 14px 28px rgba(10,31,20,0.2);
         }
-        .hero-cta:active { transform: scale(0.97); }
+        .hero-cta:active { transform: none; }
         .hero-cta svg { transition: transform .2s ease; }
         .hero-cta:hover svg { transform: translateX(4px); }
         .hero-cta-ghost {
@@ -207,7 +215,7 @@ export default function Hero() {
           white-space: nowrap; height: 36px; flex-shrink: 0;
         }
         .search-btn:hover  { background: #0f4527; }
-        .search-btn:active { transform: scale(0.97); }
+        .search-btn:active { transform: none; }
 
         .trending {
           display: flex; gap: 7px; margin-top: 14px;
@@ -266,17 +274,14 @@ export default function Hero() {
           z-index: 1;
         }
         .strip-panel:nth-child(1):hover {
-          transform: rotateY(0deg) translateZ(40px);
           box-shadow: 0 34px 64px rgba(10,31,20,0.26);
           z-index: 4;
         }
         .strip-panel:nth-child(2):hover {
-          transform: translateZ(60px);
           box-shadow: 0 36px 68px rgba(10,31,20,0.28);
           z-index: 4;
         }
         .strip-panel:nth-child(3):hover {
-          transform: rotateY(0deg) translateZ(40px);
           box-shadow: 0 34px 64px rgba(10,31,20,0.26);
           z-index: 4;
         }
@@ -287,7 +292,7 @@ export default function Hero() {
         /* bottom fade — mirror of the top #f4faf6 curve */
         .strip-panel::after {
           content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
-          background: linear-gradient(0deg, #f4faf6 0%, rgba(244,250,246,0.92) 26%, rgba(244,250,246,0) 100%);
+          background: linear-gradient(0deg, #f8fbf9 0%, rgba(248,251,249,0.92) 26%, rgba(248,251,249,0) 100%);
         }
         .strip-label {
           position: absolute; left: 16px; bottom: 12px; z-index: 2;
@@ -322,8 +327,8 @@ export default function Hero() {
         }
 
         @media (max-height: 760px) {
-          .hero-head { padding-top: 18px; padding-bottom: 20px; }
-          .subtext { margin-bottom: 20px; }
+          .hero-head { padding-top: 14px; padding-bottom: 14px; }
+          .subtext { margin-bottom: 14px; }
           .hero-search { margin-top: 20px; }
           .hero-strip-wrap { padding-bottom: 20px; }
         }
@@ -343,6 +348,14 @@ export default function Hero() {
         />
 
         <div className="hero-head">
+          <motion.div
+            className="hero-kicker"
+            initial={{ opacity: 0, y: 12 }}
+            animate={visible ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.06 }}
+          >
+            Bid Smart. <em>Win Big.</em> Save More.
+          </motion.div>
           <motion.h1
             className="hero-h1"
             initial={{ opacity: 0, y: 14 }}

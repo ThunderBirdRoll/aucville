@@ -189,7 +189,7 @@ const CheckoutPage = ({ amount, orderId }) => {
 
         .ck-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#1B3A2D;color:#fff;border:none;border-radius:12px;padding:14px 20px;font-size:14px;font-weight:400;font-family:inherit;cursor:pointer;margin-top:18px;transition:background .15s,transform .1s}
         .ck-btn:hover:not(:disabled){background:#2D6A4F}
-        .ck-btn:active:not(:disabled){transform:scale(0.98)}
+        .ck-btn:active:not(:disabled){transform:none}
         .ck-btn:disabled{background:#9CA3AF;cursor:not-allowed}
 
         .ck-secure{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:12px;font-size:11px;color:#9CA3AF;font-weight:300}

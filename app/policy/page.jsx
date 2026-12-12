@@ -134,8 +134,8 @@ export default function PolicyPage() {
         *, *::before, *::after { box-sizing: border-box; }
 
         @keyframes pulse {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50%       { opacity: 0.35; transform: scale(0.8); }
+          0%, 100% { opacity: 1; }
+          50%       { opacity: 0.35; }
         }
         @keyframes shimmer {
           0%   { background-position: -200% 0; }
@@ -348,7 +348,7 @@ export default function PolicyPage() {
           cursor: pointer; transition: background .2s, transform .15s, opacity .2s;
         }
         .policy-cta:hover:not(:disabled) { background: #0f4527; }
-        .policy-cta:active:not(:disabled) { transform: scale(0.97); }
+        .policy-cta:active:not(:disabled) { transform: none; }
         .policy-cta:disabled { opacity: 0.4; cursor: not-allowed; }
 
         @media (prefers-reduced-motion: reduce) {

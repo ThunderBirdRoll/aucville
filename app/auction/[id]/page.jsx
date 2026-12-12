@@ -161,10 +161,9 @@ export default function AuctionDetailPage() {
 
         .img-card { background:rgba(255,255,255,0.9); border:0.5px solid #E5E7EB; border-radius:18px; overflow:hidden; }
         .img-wrap { position:relative; aspect-ratio:4/3; background:#F9FAFB; overflow:hidden; }
-        .dp-img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s ease; }
-        .img-card:hover .dp-img { transform:scale(1.02); }
+        .dp-img { width:100%; height:100%; object-fit:cover; display:block; }
 
-        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.35;transform:scale(0.75);} }
+        @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
         .img-live-badge { position:absolute; top:12px; left:12px; display:flex; align-items:center; gap:5px; border-radius:20px; padding:4px 11px; font-size:11px; font-weight:400; backdrop-filter:blur(10px); }
         .img-live-badge.live { background:rgba(27,58,45,0.88); color:#D8F0E6; border:0.5px solid rgba(82,183,136,0.5); }
         .img-live-badge.ended-badge { background:rgba(243,244,246,0.95); color:#6B7280; border:0.5px solid #E5E7EB; }
@@ -238,7 +237,7 @@ export default function AuctionDetailPage() {
         .bid-btn { width:100%; padding:14px; border-radius:12px; border:none; font-family:inherit; font-size:14px; font-weight:400; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .15s, transform .1s; letter-spacing:0.2px; }
         .bid-btn-active { background:linear-gradient(135deg,#1B3A2D,#2D6A4F); color:#fff; }
         .bid-btn-active:hover { opacity:.92; }
-        .bid-btn-active:active { transform:scale(0.98); }
+        .bid-btn-active:active { transform:none; }
         .bid-btn-active:disabled { background:#6B7280; cursor:not-allowed; opacity:1; }
         .bid-btn-blocked { background:#F3F4F6; color:#9CA3AF; border:0.5px solid #E5E7EB; cursor:not-allowed; }
         .bid-btn-ended { background:#F3F4F6; color:#9CA3AF; border:0.5px solid #E5E7EB; cursor:not-allowed; }

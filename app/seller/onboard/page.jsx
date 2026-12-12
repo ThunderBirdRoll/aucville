@@ -225,7 +225,7 @@ export default function OnboardPage() {
         }
 
         .ob-btn:active:not(:disabled) {
-          transform: scale(0.98);
+          transform: none;
         }
 
         .ob-btn:disabled {

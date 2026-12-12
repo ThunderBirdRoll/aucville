@@ -208,7 +208,7 @@ export default function AddressPage() {
           display:flex;align-items:center;justify-content:center;gap:8px;
         }
         .btn-primary:hover{background:#2D6A4F}
-        .btn-primary:active{transform:scale(0.98)}
+        .btn-primary:active{transform:none}
         .btn-primary:disabled{background:#6B7280;cursor:not-allowed}
         .btn-cancel{
           background:transparent;color:#374151;

@@ -458,7 +458,7 @@ export default function CreateAuction() {
         .ca-actions { display:flex; gap:10px; margin-top:24px; }
         .btn-primary { flex:1; background:#1B3A2D; color:#fff; border:none; border-radius:12px; padding:14px 28px; font-size:14px; font-weight:400; cursor:pointer; font-family:inherit; transition:background .15s, transform .1s; letter-spacing:0.2px; display:flex; align-items:center; justify-content:center; gap:8px; }
         .btn-primary:hover  { background:#2D6A4F; }
-        .btn-primary:active { transform:scale(0.98); }
+        .btn-primary:active { transform:none; }
         .btn-primary:disabled { background:#6B7280; cursor:not-allowed; }
         .btn-cancel { background:transparent; color:#374151; border:1px solid #D1D5DB; border-radius:12px; padding:14px 20px; font-size:14px; font-weight:300; cursor:pointer; font-family:inherit; transition:border-color .15s, color .15s; white-space:nowrap; }
         .btn-cancel:hover { border-color:#6B7280; color:#111827; }

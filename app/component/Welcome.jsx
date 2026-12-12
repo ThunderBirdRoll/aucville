@@ -50,7 +50,7 @@ export default function WelcomePopup() {
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap');
 
         @keyframes wp-fade-in  { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes wp-slide-up { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes wp-slide-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 
         .wp-overlay {
           position: fixed; inset: 0; z-index: 9999;
@@ -123,7 +123,7 @@ export default function WelcomePopup() {
           transition: background .15s, transform .1s;
         }
         .wp-btn-primary:hover  { background: #0f4527; }
-        .wp-btn-primary:active { transform: scale(0.97); }
+        .wp-btn-primary:active { transform: none; }
 
         .wp-btn-ghost {
           flex: 1; background: transparent; color: #4d7060;

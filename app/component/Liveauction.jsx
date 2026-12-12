@@ -210,15 +210,15 @@ export default function LiveAuctionCards() {
 }
 
 @keyframes lacOrbDrift {
-  0%,100% { transform: translateY(0px) scale(1); }
-  50%      { transform: translateY(-30px) scale(1.06); }
+  0%,100% { transform: translateY(0px); }
+  50%      { transform: translateY(-30px); }
 }
 
         .lac-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1;}
 
         /* header */
         .lac-header {
-      background     display: flex;
+          display: flex;
           align-items: flex-end;
           justify-content: space-between;
           gap: 16px;
@@ -242,8 +242,8 @@ export default function LiveAuctionCards() {
           animation: lacPulse 1.6s ease-in-out infinite;
         }
         @keyframes lacPulse {
-          0%,100% { opacity:1; transform:scale(1); }
-          50%      { opacity:0.3; transform:scale(0.6); }
+          0%,100% { opacity:1; }
+          50%      { opacity:0.3; }
         }
 
         .lac-h2 {
@@ -338,9 +338,7 @@ export default function LiveAuctionCards() {
         }
         .lac-img {
           width: 100%; height: 100%; object-fit: cover; display: block;
-          transition: transform 0.35s ease;
         }
-        .lac-card:hover .lac-img { transform: scale(1.05); }
 
         /* live badge */
         .lac-live-badge {
@@ -410,7 +408,7 @@ export default function LiveAuctionCards() {
           transition: background 0.15s, transform 0.12s;
         }
         .lac-cta-btn:hover { background: #166534; transform: translateY(-1px); }
-        .lac-cta-btn:active { transform: scale(0.98); }
+        .lac-cta-btn:active { transform: none; }
 
         /* show more */
         .lac-show-more-wrap {
@@ -431,7 +429,7 @@ export default function LiveAuctionCards() {
           border-color: #16a34a; background: #f0fdf4; color: #15803d;
           transform: translateY(-1px);
         }
-        .lac-show-more-btn:active { transform: scale(0.98); }
+        .lac-show-more-btn:active { transform: none; }
         .lac-count-badge {
           background: #f0fdf4; border: 1px solid #bbf7d0;
           color: #16a34a; border-radius: 20px;

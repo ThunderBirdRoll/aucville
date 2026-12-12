@@ -135,7 +135,7 @@ export default function Navbar() {
           transition: background .15s, transform .15s; white-space: nowrap; flex-shrink: 0;
         }
         .login-btn:hover { background: #1a7a48; transform: translateY(-1px); }
-        .login-btn:active { transform: scale(0.97); }
+        .login-btn:active { transform: none; }
 
         /* ── Profile button + dropdown ── */
         .profile-wrap { position: relative; }
@@ -166,8 +166,8 @@ export default function Navbar() {
           animation: dropIn .18s ease;
         }
         @keyframes dropIn {
-          from { opacity: 0; transform: translateY(-6px) scale(0.97); }
-          to   { opacity: 1; transform: translateY(0)   scale(1); }
+          from { opacity: 0; transform: translateY(-6px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
 
         .dropdown-header {

@@ -210,7 +210,7 @@ export default function Contact() {
           transition: background .2s ease, transform .15s ease, opacity .15s ease;
         }
         .contact-submit-btn:hover:not(:disabled) { background: #145c35; }
-        .contact-submit-btn:active:not(:disabled) { transform: scale(0.99); }
+        .contact-submit-btn:active:not(:disabled) { transform: none; }
         .contact-submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
         .contact-status {

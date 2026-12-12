@@ -486,8 +486,7 @@ export default function AuctionsPage() {
         }
 
         .ac-img-wrap { position:relative; aspect-ratio:4/3; overflow:hidden; background:#F9FAFB; }
-        .ac-img { width:100%; height:100%; object-fit:cover; transition:transform .3s ease; display:block; }
-        .ac:hover .ac-img { transform:scale(1.05); }
+        .ac-img { width:100%; height:100%; object-fit:cover; display:block; }
 
         .ac-badge {
           position:absolute; top:10px; left:10px;
@@ -499,7 +498,7 @@ export default function AuctionsPage() {
         .ac-badge-live  { background:rgba(27,58,45,0.84); color:#D8F0E6; border:0.5px solid rgba(82,183,136,0.4); }
         .ac-badge-ended { background:rgba(243,244,246,0.92); color:#6B7280; border:0.5px solid #E5E7EB; }
 
-        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.35;transform:scale(0.75);} }
+        @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
         .ac-dot { width:5px; height:5px; border-radius:50%; background:#52B788; animation:pulse 1.6s ease-in-out infinite; }
 
         .ac-cat {
