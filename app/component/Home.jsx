@@ -21,6 +21,13 @@ const LOTS = [
 // fixed alternating tilt per stack position — hand-dealt look, not random-per-render
 const TILTS = [-3.5, 4, -5.5, 3];
 
+// ── Banner gallery panels ──
+const GALLERY = [
+  { eyebrow: "Curated lots", label: "Timepieces", href: "/auction?search=watch", img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80" },
+  { eyebrow: "Just listed", label: "Cameras", href: "/auction?search=camera", img: "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=1200&q=80" },
+  { eyebrow: "Editors' picks", label: "Interiors", href: "/auction?search=furniture", img: "https://images.unsplash.com/photo-1567016432779-094069958ea5?auto=format&fit=crop&w=1200&q=80" },
+];
+
 // ── Desktop: fanned ticket stack — click the FRONT card to send it to the back ──
 function TicketStack({ lots }) {
   const [cards, setCards] = useState(lots);
@@ -216,35 +223,35 @@ export default function Hero() {
         }
 
         .hero {
-          min-height: 65vh;
-          display: flex;
-          flex-direction: column;
-          background: #ffffff;
+          background: #f4faf6;
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
-          overflow-x: hidden;
+          overflow: hidden;
           position: relative;
         }
 
-        .hero-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; transition: background 0.4s ease; }
-
-        .accent-bar {
-          height: 3px;
-          background: linear-gradient(90deg, #0f4527 0%, #1a7a48 50%, #52B788 100%);
-          background-size: 200% 100%;
-          width: 100%; flex-shrink: 0;
-          animation: shimmer 6s linear infinite;
-          position: relative; z-index: 2;
+        .hero-glow {
+          position: absolute; inset: 0; pointer-events: none; z-index: 0;
+          background:
+            radial-gradient(ellipse 55% 48% at 50% 12%, rgba(82,183,136,0.22) 0%, rgba(187,237,212,0.09) 46%, transparent 72%),
+            linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0) 38%);
         }
 
-        .hero-inner {
-          flex: 1; display: flex; flex-direction: row; align-items: center; justify-content: space-between;
-          max-width: 1280px; width: 100%; margin: 0 auto;
-          padding: clamp(32px, 6vw, 64px) clamp(18px, 5vw, 48px);
+        .hero-head {
           position: relative; z-index: 1;
-          gap: 40px;
+          max-width: 880px; margin: 0 auto;
+          padding: clamp(46px, 6vw, 82px) 20px clamp(56px, 6vw, 88px);
+          text-align: center;
         }
 
-        .hero-content { max-width: 540px; flex-shrink: 0; }
+        .hero-eyebrow {
+          display: inline-flex; align-items: center; gap: 9px;
+          padding: 7px 15px; border-radius: 999px;
+          background: rgba(255,255,255,0.78);
+          border: 1px solid rgba(26,122,72,0.2);
+          color: #1a7a48; font-size: 10.5px; font-weight: 600;
+          letter-spacing: 1.6px; text-transform: uppercase;
+          box-shadow: 0 4px 16px rgba(10,31,20,0.04);
+        }
 
         .lot-eyebrow {
           display: inline-flex; align-items: baseline; gap: 10px;
@@ -270,12 +277,12 @@ export default function Hero() {
 
         h1.hero-h1 {
           font-family: 'Fraunces', Georgia, serif;
-          font-size: clamp(36px, 5vw, 60px);
+          font-size: clamp(38px, 6vw, 66px);
           font-weight: 400;
           color: #0a1f14;
-          line-height: 1.12;
-          letter-spacing: -0.4px;
-          margin-bottom: 20px;
+          line-height: 1.08;
+          letter-spacing: -1.2px;
+          margin: 22px 0 16px;
         }
         h1.hero-h1 em {
           font-style: italic;
@@ -284,10 +291,97 @@ export default function Hero() {
         }
 
         .subtext {
-          font-size: clamp(13px, 1.6vw, 15px);
-          color: #3d5246; max-width: 420px;
-          line-height: 1.75; margin-bottom: 28px;
+          font-size: clamp(13px, 1.5vw, 15px);
+          color: #3d5246; max-width: 540px;
+          line-height: 1.8; margin: 0 auto 28px;
           font-weight: 400; letter-spacing: 0.1px;
+        }
+
+        /* ════════ Pill CTAs + curved image strip ════════ */
+        .hero-actions {
+          display: flex; justify-content: center; align-items: center;
+          gap: 10px; flex-wrap: wrap;
+        }
+        .hero-cta {
+          display: inline-flex; align-items: center; gap: 10px;
+          background: #0a1f14; color: #ffffff; border: none;
+          border-radius: 999px; padding: 14px 26px;
+          font-size: 13px; font-weight: 600; cursor: pointer;
+          font-family: 'Inter', sans-serif;
+          box-shadow: 0 10px 24px rgba(10,31,20,0.16);
+          transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+        }
+        .hero-cta:hover {
+          background: #1a7a48; transform: translateY(-2px);
+          box-shadow: 0 14px 28px rgba(10,31,20,0.2);
+        }
+        .hero-cta svg { transition: transform .2s ease; }
+        .hero-cta:hover svg { transform: translateX(4px); }
+        .hero-cta-ghost {
+          display: inline-flex; align-items: center; gap: 8px;
+          background: rgba(255,255,255,0.7);
+          border: 1px solid rgba(26,122,72,0.25);
+          color: #145c35; border-radius: 999px;
+          padding: 13px 22px; font-size: 13px; font-weight: 600;
+          cursor: pointer; font-family: 'Inter', sans-serif;
+          transition: background .2s, border-color .2s, transform .2s;
+        }
+        .hero-cta-ghost:hover {
+          background: #ffffff; border-color: #1a7a48; transform: translateY(-2px);
+        }
+        .hero-search { max-width: 420px; margin: 30px auto 0; }
+        .trending { justify-content: center; }
+
+        .hero-strip-wrap { position: relative; z-index: 1; }
+        .hero-curve {
+          position: absolute; top: -1px; left: -2%; right: -2%;
+          height: clamp(26px, 4vw, 52px);
+          background: #f4faf6;
+          border-radius: 0 0 50% 50% / 0 0 100% 100%;
+          z-index: 2; pointer-events: none;
+        }
+        .hero-strip {
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+          max-width: 1240px; margin: 0 auto;
+          padding: 0 clamp(10px, 3vw, 28px);
+          height: clamp(180px, 25vw, 310px);
+        }
+        .strip-panel {
+          position: relative; overflow: hidden; border-radius: 4px;
+          background: #dceae2; cursor: pointer;
+        }
+        .strip-image {
+          position: absolute; inset: 0;
+          background-size: cover; background-position: center;
+          transition: transform .7s cubic-bezier(.2,.7,.2,1);
+        }
+        .strip-panel:hover .strip-image { transform: scale(1.06); }
+        .strip-panel::after {
+          content: ''; position: absolute; inset: 0;
+          background: linear-gradient(180deg, rgba(10,31,20,0.02) 35%, rgba(10,31,20,0.55) 100%);
+        }
+        .strip-label {
+          position: absolute; left: 16px; bottom: 14px; z-index: 1;
+          color: #ffffff; font-family: 'Fraunces', Georgia, serif;
+          font-size: clamp(13px, 1.5vw, 18px); letter-spacing: 0.2px;
+        }
+        .strip-label span {
+          display: block; font-family: 'Inter', sans-serif;
+          font-size: 9.5px; letter-spacing: 1.6px; text-transform: uppercase;
+          color: rgba(255,255,255,0.8); margin-bottom: 3px; font-weight: 500;
+        }
+
+        .live-lots {
+          max-width: 1240px; margin: 0 auto;
+          padding: clamp(34px, 5vw, 62px) clamp(18px, 4vw, 36px) 20px;
+        }
+        .live-lots-title {
+          font-family: 'Fraunces', Georgia, serif;
+          font-size: clamp(22px, 2.5vw, 30px);
+          color: #0a1f14; text-align: center; margin-bottom: 6px;
+        }
+        .live-lots-sub {
+          text-align: center; font-size: 12px; color: #7d9487; margin-bottom: 26px;
         }
 
         /* ════════ Search bar — small + fully rounded, desktop & mobile ════════ */
@@ -460,66 +554,93 @@ export default function Hero() {
         .lot-chip-bid { font-size: 12.5px; color: #1a7a48; font-weight: 600; }
 
         @media (max-width: 860px) {
-          .hero-inner { flex-direction: column; align-items: flex-start; gap: 28px; padding-bottom: 36px; }
-          .hero-content { max-width: 100%; }
+          .hero-head { padding-bottom: 44px; }
+          .hero-strip { height: clamp(150px, 28vw, 230px); }
+          .strip-label { left: 10px; bottom: 10px; }
           .ticket-stack-outer { display: none; }
+          .live-lots { padding-top: 26px; }
         }
 
-        @media (max-width: 460px) {
+        @media (max-width: 520px) {
+          .hero-actions { flex-direction: column; }
+          .hero-cta, .hero-cta-ghost { width: 100%; justify-content: center; }
+          .strip-label { font-size: 12px; }
+          .strip-label span { font-size: 8px; letter-spacing: 1px; }
           .search-row { max-width: 100%; border-radius: 999px; gap: 5px; }
           .search-btn { height: 36px; padding: 0 16px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .accent-bar, .live-dot { animation: none; }
+          .live-dot { animation: none; }
           .lot-marquee-track { animation: none; }
+          .strip-image { transition: none; }
         }
       `}</style>
 
       <section className="hero" ref={heroRef}>
         <div
-          className="hero-bg"
+          className="hero-glow"
           style={{
-            background: `radial-gradient(ellipse 60% 70% at ${gx}% ${gy}%, rgba(52,150,100,0.26) 0%, rgba(82,183,136,0.13) 35%, rgba(187,237,212,0.06) 58%, transparent 75%)`,
+            background: `radial-gradient(ellipse 55% 48% at ${gx}% ${gy}%, rgba(82,183,136,0.22) 0%, rgba(187,237,212,0.09) 46%, transparent 72%), linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0) 38%)`,
           }}
         />
 
-        <div className="accent-bar" />
-
-        <div className="hero-inner">
+        <div className="hero-head">
           <motion.div
-            className="hero-content"
-            initial={{ opacity: 0, y: 18 }}
+            className="hero-eyebrow"
+            initial={{ opacity: 0, y: 10 }}
             animate={visible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease: [0.22, 0.68, 0, 1.1] }}
+            transition={{ duration: 0.5 }}
           >
-           
+            <span className="live-dot" />
+            Live auctions · Verified sellers
+          </motion.div>
 
-            <motion.h1
-              className="hero-h1"
-              initial={{ opacity: 0, y: 14 }}
-              animate={visible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.65, delay: 0.12 }}
-            >
-              Bid with confidence,<br />
-              <em>win for less.</em>
-            </motion.h1>
+          <motion.h1
+            className="hero-h1"
+            initial={{ opacity: 0, y: 14 }}
+            animate={visible ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.65, delay: 0.12 }}
+          >
+            The art of the <em>perfect find.</em>
+          </motion.h1>
 
-            <motion.p
-              className="subtext"
-              initial={{ opacity: 0, y: 14 }}
-              animate={visible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.55, delay: 0.22 }}
-            >
-              Real-time bidding on thousands of verified listings.
-              Every purchase protected, every seller vetted.
-            </motion.p>
+          <motion.p
+            className="subtext"
+            initial={{ opacity: 0, y: 14 }}
+            animate={visible ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.55, delay: 0.22 }}
+          >
+            Rare watches, design and collectibles — bid in real time on
+            verified listings. Every purchase protected, every seller vetted.
+          </motion.p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={visible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.55, delay: 0.32 }}
-            >
+          <motion.div
+            className="hero-actions"
+            initial={{ opacity: 0, y: 14 }}
+            animate={visible ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.55, delay: 0.3 }}
+          >
+            <button className="hero-cta" onClick={() => router.push("/auction")}>
+              Explore the collection
+              <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button className="hero-cta-ghost" onClick={() => router.push("/create-auction")}>
+              Sell an item
+              <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+              </svg>
+            </button>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={visible ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.55, delay: 0.38 }}
+          >
+            <div className="hero-search">
               <div className="search-row">
                 <div className="search-box">
                   <svg width="14" height="14" fill="none" stroke="#7aab92" strokeWidth="1.8" viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
@@ -537,23 +658,69 @@ export default function Hero() {
                 <button className="search-btn" onClick={handleSearch}>Search</button>
               </div>
 
-              {/* mobile-only signature element, sits under the search/trending block */}
-              <div className="lot-marquee-mobile-wrap" style={{ marginTop: 24 }}>
-                <MobileOnly>
-                  <MobileLotMarquee lots={LOTS} />
-                </MobileOnly>
+              <div className="trending">
+                <span className="trending-label">Trending:</span>
+                {["Watches", "Cameras", "Furniture"].map((tag) => (
+                  <button
+                    className="trend-tag"
+                    key={tag}
+                    onClick={() => {
+                      const params = new URLSearchParams();
+                      params.set("search", tag);
+                      setQuery(tag);
+                      router.push(`/auction?${params}`);
+                    }}
+                  >
+                    {tag}
+                  </button>
+                ))}
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
 
-          <motion.div
-            className="ticket-stack-outer"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={visible ? { opacity: 1, y: 0, scale: 1 } : {}}
-            transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 0.68, 0, 1.05] }}
-          >
-            <TicketStack lots={LOTS} />
+            {/* mobile-only signature element, sits under the search/trending block */}
+            <div className="lot-marquee-mobile-wrap" style={{ marginTop: 24 }}>
+              <MobileOnly>
+                <MobileLotMarquee lots={LOTS} />
+              </MobileOnly>
+            </div>
           </motion.div>
+        </div>
+
+        <div className="hero-strip-wrap">
+          <div className="hero-curve" />
+          <div className="hero-strip">
+            {GALLERY.map((panel) => (
+              <div
+                className="strip-panel"
+                key={panel.label}
+                role="button"
+                tabIndex={0}
+                onClick={() => router.push(panel.href)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && router.push(panel.href)}
+              >
+                <div className="strip-image" role="img" aria-label={panel.label} style={{ backgroundImage: `url(${panel.img})` }} />
+                <div className="strip-label">
+                  <span>{panel.eyebrow}</span>
+                  {panel.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="live-lots">
+          <h2 className="live-lots-title">Happening right now</h2>
+          <p className="live-lots-sub">Click the front card or scroll to browse live lots</p>
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <motion.div
+              className="ticket-stack-outer"
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={visible ? { opacity: 1, y: 0, scale: 1 } : {}}
+              transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 0.68, 0, 1.05] }}
+            >
+              <TicketStack lots={LOTS} />
+            </motion.div>
+          </div>
         </div>
       </section>
     </>
