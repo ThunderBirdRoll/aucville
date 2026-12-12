@@ -224,22 +224,29 @@ export default function Hero() {
         }
         .trend-tag:hover { background: #fff; border-color: #1a7a48; color: #0f4527; }
 
-        /* ════════ 3D coverflow gallery ════════ */
+        /* ════════ full-width curved gallery strip ════════ */
         .hero-strip-wrap {
           position: relative; z-index: 1; flex-shrink: 0;
-          margin-top: -22px;
-          padding-bottom: 30px;
+          margin-top: 10px;
+          padding-bottom: 26px;
+        }
+        /* light-green arc overlapping the top edge of the images (reference look) */
+        .hero-curve {
+          position: absolute; top: 0; left: -2%; width: 104%; height: clamp(18px, 2.4vw, 36px);
+          z-index: 5; pointer-events: none;
+          border-radius: 0 0 50% 50% / 0 0 100% 100%;
+          background: linear-gradient(180deg, #f4faf6 0%, #f4faf6 55%, rgba(244,250,246,0) 100%);
         }
         .hero-strip {
           display: flex; align-items: center; justify-content: center;
-          max-width: 1080px; margin: 0 auto;
-          padding: 0 clamp(10px, 3vw, 28px);
-          height: clamp(170px, 25vh, 280px);
+          gap: 12px; width: 100%; max-width: none; margin: 0;
+          padding: 0 clamp(10px, 2vw, 24px);
+          height: clamp(170px, 26vh, 300px);
           perspective: 1400px;
           transform-style: preserve-3d;
         }
         .strip-panel {
-          position: relative; flex: 0 0 33%; height: 100%;
+          position: relative; flex: 1 1 0; min-width: 0; height: 100%;
           overflow: hidden; border-radius: 14px;
           background: #dceae2; cursor: pointer;
           backface-visibility: hidden;
@@ -247,29 +254,29 @@ export default function Hero() {
           transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s ease;
         }
         .strip-panel:nth-child(1) {
-          transform: translateX(11%) rotateY(26deg) translateZ(-80px) scale(0.94);
+          transform: rotateY(6deg) translateZ(-24px) scale(0.985);
           z-index: 1;
         }
         .strip-panel:nth-child(2) {
-          transform: translateZ(45px) scale(1.06);
+          transform: translateZ(24px);
           z-index: 3;
         }
         .strip-panel:nth-child(3) {
-          transform: translateX(-11%) rotateY(-26deg) translateZ(-80px) scale(0.94);
+          transform: rotateY(-6deg) translateZ(-24px) scale(0.985);
           z-index: 1;
         }
         .strip-panel:nth-child(1):hover {
-          transform: translateX(11%) rotateY(0deg) translateZ(70px) scale(1);
+          transform: rotateY(0deg) translateZ(40px) scale(1);
           box-shadow: 0 34px 64px rgba(10,31,20,0.26);
           z-index: 4;
         }
         .strip-panel:nth-child(2):hover {
-          transform: translateZ(90px) scale(1.1);
+          transform: translateZ(60px) scale(1.02);
           box-shadow: 0 36px 68px rgba(10,31,20,0.28);
           z-index: 4;
         }
         .strip-panel:nth-child(3):hover {
-          transform: translateX(-11%) rotateY(0deg) translateZ(70px) scale(1);
+          transform: rotateY(0deg) translateZ(40px) scale(1);
           box-shadow: 0 34px 64px rgba(10,31,20,0.26);
           z-index: 4;
         }
@@ -285,7 +292,8 @@ export default function Hero() {
         }
         .strip-label {
           position: absolute; left: 16px; bottom: 14px; z-index: 1;
-          color: #ffffff; font-family: 'Fraunces', Georgia, serif;
+          color: #ffffff; font-family: 'Inter', 'Helvetica Neue', sans-serif;
+          font-weight: 700; text-shadow: 0 2px 10px rgba(10,31,20,0.45);
           font-size: clamp(13px, 1.5vw, 18px); letter-spacing: 0.2px;
         }
         .strip-label span {
@@ -297,11 +305,11 @@ export default function Hero() {
 
         @media (max-width: 860px) {
           .hero-head { padding: 24px 18px 28px; }
-          .hero-strip { height: clamp(130px, 20vh, 210px); }
-          .strip-panel { flex-basis: 33%; border-radius: 10px; }
-          .strip-panel:nth-child(1) { transform: translateX(7%) rotateY(12deg) translateZ(-30px) scale(0.97); }
-          .strip-panel:nth-child(2) { transform: translateZ(20px) scale(1.02); }
-          .strip-panel:nth-child(3) { transform: translateX(-7%) rotateY(-12deg) translateZ(-30px) scale(0.97); }
+          .hero-strip { height: clamp(130px, 20vh, 210px); gap: 8px; padding: 0 12px; }
+          .strip-panel { border-radius: 10px; }
+          .strip-panel:nth-child(1) { transform: rotateY(7deg) translateZ(-20px); }
+          .strip-panel:nth-child(2) { transform: translateZ(16px); }
+          .strip-panel:nth-child(3) { transform: rotateY(-7deg) translateZ(-20px); }
           .strip-label { left: 10px; bottom: 10px; }
         }
 
@@ -411,6 +419,7 @@ export default function Hero() {
         </div>
 
         <div className="hero-strip-wrap">
+          <div className="hero-curve" aria-hidden="true" />
           <div className="hero-strip">
             {GALLERY.map((panel) => (
               <div
