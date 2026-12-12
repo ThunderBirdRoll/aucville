@@ -93,7 +93,6 @@ export default function Hero() {
           background: #f4faf6;
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
           overflow: hidden;
-          padding-bottom: 26px;
           position: relative;
         }
 
@@ -225,49 +224,54 @@ export default function Hero() {
         }
         .trend-tag:hover { background: #fff; border-color: #1a7a48; color: #0f4527; }
 
-        /* ════════ Curved image strip ════════ */
+        /* ════════ 3D coverflow gallery ════════ */
         .hero-strip-wrap {
           position: relative; z-index: 1; flex-shrink: 0;
-          margin-top: clamp(-56px, -4vw, -24px);
-        }
-        .hero-curve {
-          position: absolute; top: -1px; left: -2%; right: -2%;
-          height: clamp(22px, 3vw, 44px);
-          background: #f4faf6;
-          border-radius: 0 0 50% 50% / 0 0 100% 100%;
-          z-index: 2; pointer-events: none;
+          margin-top: -22px;
+          padding-bottom: 30px;
         }
         .hero-strip {
-          display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-          max-width: 1240px; margin: 0 auto;
+          display: flex; align-items: center; justify-content: center;
+          max-width: 1080px; margin: 0 auto;
           padding: 0 clamp(10px, 3vw, 28px);
-          height: clamp(150px, 24vh, 270px);
-          perspective: 1200px;
+          height: clamp(170px, 25vh, 280px);
+          perspective: 1400px;
           transform-style: preserve-3d;
         }
         .strip-panel {
-          position: relative; overflow: hidden; border-radius: 4px;
+          position: relative; flex: 0 0 33%; height: 100%;
+          overflow: hidden; border-radius: 14px;
           background: #dceae2; cursor: pointer;
-          box-shadow: 0 22px 44px rgba(10,31,20,0.22), 0 6px 14px rgba(10,31,20,0.1);
-          transform-style: preserve-3d;
-          transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s ease;
+          backface-visibility: hidden;
+          box-shadow: 0 26px 48px rgba(10,31,20,0.2), 0 6px 16px rgba(10,31,20,0.1);
+          transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s ease;
         }
         .strip-panel:nth-child(1) {
-          transform: rotateY(8deg) rotateX(3deg) translateY(5px);
-          transform-origin: right center;
+          transform: translateX(11%) rotateY(26deg) translateZ(-80px) scale(0.94);
+          z-index: 1;
         }
         .strip-panel:nth-child(2) {
-          transform: translateY(-14px) translateZ(30px) scale(1.02);
-          z-index: 2;
+          transform: translateZ(45px) scale(1.06);
+          z-index: 3;
         }
         .strip-panel:nth-child(3) {
-          transform: rotateY(-8deg) rotateX(3deg) translateY(5px);
-          transform-origin: left center;
+          transform: translateX(-11%) rotateY(-26deg) translateZ(-80px) scale(0.94);
+          z-index: 1;
         }
-        .strip-panel:hover {
-          transform: translateY(-22px) translateZ(50px) rotateX(0) rotateY(0) scale(1.03);
-          box-shadow: 0 30px 60px rgba(10,31,20,0.28), 0 8px 18px rgba(10,31,20,0.12);
-          z-index: 3;
+        .strip-panel:nth-child(1):hover {
+          transform: translateX(11%) rotateY(0deg) translateZ(70px) scale(1);
+          box-shadow: 0 34px 64px rgba(10,31,20,0.26);
+          z-index: 4;
+        }
+        .strip-panel:nth-child(2):hover {
+          transform: translateZ(90px) scale(1.1);
+          box-shadow: 0 36px 68px rgba(10,31,20,0.28);
+          z-index: 4;
+        }
+        .strip-panel:nth-child(3):hover {
+          transform: translateX(-11%) rotateY(0deg) translateZ(70px) scale(1);
+          box-shadow: 0 34px 64px rgba(10,31,20,0.26);
+          z-index: 4;
         }
         .strip-image {
           position: absolute; inset: 0;
@@ -294,9 +298,10 @@ export default function Hero() {
         @media (max-width: 860px) {
           .hero-head { padding: 24px 18px 28px; }
           .hero-strip { height: clamp(130px, 20vh, 210px); }
-          .strip-panel:nth-child(1) { transform: rotateY(4deg) rotateX(2deg) translateY(3px); }
-          .strip-panel:nth-child(2) { transform: translateY(-8px) translateZ(16px); }
-          .strip-panel:nth-child(3) { transform: rotateY(-4deg) rotateX(2deg) translateY(3px); }
+          .strip-panel { flex-basis: 33%; border-radius: 10px; }
+          .strip-panel:nth-child(1) { transform: translateX(7%) rotateY(12deg) translateZ(-30px) scale(0.97); }
+          .strip-panel:nth-child(2) { transform: translateZ(20px) scale(1.02); }
+          .strip-panel:nth-child(3) { transform: translateX(-7%) rotateY(-12deg) translateZ(-30px) scale(0.97); }
           .strip-label { left: 10px; bottom: 10px; }
         }
 
@@ -399,7 +404,6 @@ export default function Hero() {
         </div>
 
         <div className="hero-strip-wrap">
-          <div className="hero-curve" />
           <div className="hero-strip">
             {GALLERY.map((panel) => (
               <div
