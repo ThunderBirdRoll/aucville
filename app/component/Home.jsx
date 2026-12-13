@@ -236,7 +236,7 @@ export default function Hero() {
         .hero-strip-wrap {
           position: relative; z-index: 1; flex-shrink: 0;
           margin-top: 10px;
-          padding-bottom: 26px;
+          padding-bottom: 0;
         }
         /* light-green arc overlapping the top edge of the images (reference look) */
         .hero-curve {
@@ -247,52 +247,49 @@ export default function Hero() {
         }
         .hero-strip {
           display: flex; align-items: center; justify-content: center;
-          gap: 12px; width: 100%; max-width: none; margin: 0;
-          padding: 0 clamp(10px, 2vw, 24px);
+          gap: 0; width: 100%; max-width: none; margin: 0;
+          padding: 0;
           height: clamp(170px, 26vh, 300px);
           perspective: 1400px;
           transform-style: preserve-3d;
         }
         .strip-panel {
           position: relative; flex: 1 1 0; min-width: 0; height: 100%;
-          overflow: hidden; border-radius: 14px;
+          overflow: hidden; border-radius: 0;
           background: #dceae2; cursor: pointer;
           backface-visibility: hidden;
-          box-shadow: 0 26px 48px rgba(10,31,20,0.2), 0 6px 16px rgba(10,31,20,0.1);
+          box-shadow: 0 10px 30px rgba(10,31,20,0.13), 0 2px 8px rgba(10,31,20,0.07);
           transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s ease;
         }
         .strip-panel:nth-child(1) {
-          transform: rotateY(6deg) translateZ(-24px);
           z-index: 1;
         }
         .strip-panel:nth-child(2) {
-          transform: translateZ(24px);
           z-index: 3;
         }
         .strip-panel:nth-child(3) {
-          transform: rotateY(-6deg) translateZ(-24px);
           z-index: 1;
         }
         .strip-panel:nth-child(1):hover {
-          box-shadow: 0 34px 64px rgba(10,31,20,0.26);
+          box-shadow: 0 14px 36px rgba(10,31,20,0.18);
           z-index: 4;
         }
         .strip-panel:nth-child(2):hover {
-          box-shadow: 0 36px 68px rgba(10,31,20,0.28);
+          box-shadow: 0 16px 40px rgba(10,31,20,0.2);
           z-index: 4;
         }
         .strip-panel:nth-child(3):hover {
-          box-shadow: 0 34px 64px rgba(10,31,20,0.26);
+          box-shadow: 0 14px 36px rgba(10,31,20,0.18);
           z-index: 4;
         }
         .strip-image {
           position: absolute; inset: 0;
           background-size: cover; background-position: center;
         }
-        /* bottom fade — mirror of the top #f4faf6 curve */
+        /* bottom fade — melts into the white section below (no border) */
         .strip-panel::after {
           content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
-          background: linear-gradient(0deg, #f8fbf9 0%, rgba(248,251,249,0.92) 26%, rgba(248,251,249,0) 100%);
+          background: linear-gradient(0deg, #ffffff 0%, rgba(255,255,255,0.92) 26%, rgba(255,255,255,0) 100%);
         }
         .strip-label {
           position: absolute; left: 16px; bottom: 12px; z-index: 2;
@@ -309,11 +306,8 @@ export default function Hero() {
 
         @media (max-width: 860px) {
           .hero-head { padding: 24px 18px 28px; }
-          .hero-strip { height: clamp(130px, 20vh, 210px); gap: 8px; padding: 0 12px; }
-          .strip-panel { border-radius: 10px; }
-          .strip-panel:nth-child(1) { transform: rotateY(7deg) translateZ(-20px); }
-          .strip-panel:nth-child(2) { transform: translateZ(16px); }
-          .strip-panel:nth-child(3) { transform: rotateY(-7deg) translateZ(-20px); }
+          .hero-strip { height: clamp(130px, 20vh, 210px); gap: 0; padding: 0; }
+          .strip-panel { border-radius: 0; }
           .strip-label { left: 10px; bottom: 10px; }
         }
 
@@ -330,7 +324,7 @@ export default function Hero() {
           .hero-head { padding-top: 14px; padding-bottom: 14px; }
           .subtext { margin-bottom: 14px; }
           .hero-search { margin-top: 20px; }
-          .hero-strip-wrap { padding-bottom: 20px; }
+          .hero-strip-wrap { padding-bottom: 0; }
         }
 
         @media (prefers-reduced-motion: reduce) {
