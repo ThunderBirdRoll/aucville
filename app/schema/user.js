@@ -31,6 +31,9 @@ const userSchema = new mongoose.Schema(
       default: null
     },
     stripeOnboardingDone: { type: Boolean, default: false },
+    // password reset (token is stored hashed, never in plain text)
+    resetToken: { type: String, default: null },
+    resetTokenExpiry: { type: Date, default: null },
 },
 {
     timestamps: true,

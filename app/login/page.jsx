@@ -152,6 +152,23 @@ export default function LoginPage() {
             box-shadow: 0 0 0 4px rgba(26,122,72,0.12);
           }
 
+          .forgot-row {
+            display: flex;
+            justify-content: flex-end;
+            margin: -4px 0 10px;
+            font-size: 12px;
+          }
+
+          .forgot-row span {
+            color: #1a7a48;
+            font-weight: 700;
+            cursor: pointer;
+          }
+
+          .forgot-row span:hover {
+            text-decoration: underline;
+          }
+
           .btn {
             width: 100%;
             padding: 12px;
@@ -277,6 +294,12 @@ export default function LoginPage() {
             type="password"
             onChange={handleChange}
           />
+
+          <div className="forgot-row">
+            <span onClick={() => router.push("/forgot-password")}>
+              Forgot password?
+            </span>
+          </div>
 
           <button className="btn" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
