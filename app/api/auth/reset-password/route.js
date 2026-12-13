@@ -28,7 +28,9 @@ export async function POST(req) {
     // Only the hash is stored in the DB, so hash the incoming token to look it up.
     const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
-    const user = await User.findOne({
+    // Raw collection reads/writes: keep this working even if the running dev
+    // server still has an older cached Mongoose model without these fields.
+    const user = await User.collection.findOne({
       resetToken: hashedToken,
       resetTokenExpiry: { $gt: new Date() },
     });
@@ -40,11 +42,17 @@ export async function POST(req) {
       );
     }
 
-    user.password = await bcrypt.hash(password, 10);
-    // Invalidate the token so the link can only be used once.
-    user.resetToken = null;
-    user.resetTokenExpiry = null;
-    await user.save();
+    await User.collection.updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          password: await bcrypt.hash(password, 10),
+          // Invalidate the token so the link can only be used once.
+          resetToken: null,
+          resetTokenExpiry: null,
+        },
+      }
+    );
 
     return Response.json({ message: "Password updated successfully" }, { status: 200 });
   } catch (err) {

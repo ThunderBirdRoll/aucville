@@ -94,9 +94,17 @@ export async function POST(req) {
     const token = crypto.randomBytes(32).toString("hex");
     const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
-    user.resetToken = hashedToken;
-    user.resetTokenExpiry = new Date(Date.now() + TOKEN_TTL_MINUTES * 60 * 1000);
-    await user.save();
+    // Raw collection write: works even if the running dev server still has an
+    // older cached Mongoose model (which would silently drop newly added fields).
+    await User.collection.updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          resetToken: hashedToken,
+          resetTokenExpiry: new Date(Date.now() + TOKEN_TTL_MINUTES * 60 * 1000),
+        },
+      }
+    );
 
     const baseUrl =
       process.env.NEXT_PUBLIC_BASE_URL ||
