@@ -91,7 +91,7 @@ export default function Hero() {
           display: flex;
           flex-direction: column;
           /* fade into the white section below — no sharp boundary line */
-          background: linear-gradient(180deg, #f4faf6 0%, #f4faf6 calc(100% - 64px), #ffffff 100%);
+          background: linear-gradient(180deg, #f4faf6 0%, #f4faf6 calc(100% - 88px), #ffffff 100%);
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
           overflow: hidden;
           position: relative;
@@ -133,6 +133,24 @@ export default function Hero() {
           font-style: normal;
           font-weight: 800;
           color: #1a7a48;
+        }
+        /* hollow (outlined) heading — only where text-stroke is supported */
+        @supports (-webkit-text-stroke: 1px #000) {
+          h1.hero-h1 {
+            color: transparent;
+            -webkit-text-stroke: 2.5px #0a1f14;
+            paint-order: stroke fill;
+          }
+          h1.hero-h1 em {
+            color: transparent;
+            -webkit-text-stroke: 2.5px #1a7a48;
+          }
+        }
+        @media (max-width: 640px) {
+          h1.hero-h1 { letter-spacing: -2px; }
+          @supports (-webkit-text-stroke: 1px #000) {
+            h1.hero-h1, h1.hero-h1 em { -webkit-text-stroke-width: 1.6px; }
+          }
         }
 
         .subtext {
@@ -236,7 +254,8 @@ export default function Hero() {
         .hero-strip-wrap {
           position: relative; z-index: 1; flex-shrink: 0;
           margin-top: 10px;
-          padding-bottom: 0;
+          /* lift the strip a little off the section end */
+          padding-bottom: clamp(14px, 2.5vh, 28px);
         }
         /* light-green arc overlapping the top edge of the images (reference look) */
         .hero-curve {
@@ -324,7 +343,7 @@ export default function Hero() {
           .hero-head { padding-top: 14px; padding-bottom: 14px; }
           .subtext { margin-bottom: 14px; }
           .hero-search { margin-top: 20px; }
-          .hero-strip-wrap { padding-bottom: 0; }
+          .hero-strip-wrap { padding-bottom: 14px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -365,8 +384,7 @@ export default function Hero() {
             animate={visible ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.55, delay: 0.22 }}
           >
-            Rare watches, design and collectibles — bid in real time on
-            verified listings. Every purchase protected, every seller vetted.
+            Bid in real time on verified listings — every purchase protected.
           </motion.p>
 
           <motion.div
