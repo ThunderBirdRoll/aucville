@@ -139,9 +139,16 @@ export async function POST(req) {
     const invalidSuite   = toBool(attributes.InvalidSuiteNumber);
 
     // FedEx docs: valid = standardized + resolved + DPV true + not interpolated.
-    const isValid = Boolean(
+    const addressOk = Boolean(
       isResolved && isMatched && isDPV && isStandardized && !isInterpolated
     );
+
+    // Apt / Suite is OPTIONAL: when the only thing FedEx wants is a missing
+    // suite/house number, accept the address and warn instead of blocking.
+    // (A wrong suite the user DID type still fails below.)
+    const suiteOptional = suiteRequired && !invalidSuite && isResolved;
+
+    const isValid = addressOk || suiteOptional;
 
     console.log("[save-address] flags →", {
       isResolved,
@@ -204,6 +211,13 @@ export async function POST(req) {
       {
         message: "Address saved",
         classification: resolved.classification || "UNKNOWN",
+        // address2 optional — advise, don't block
+        ...(suiteRequired && !clean.addressline2
+          ? {
+              warning:
+                "FedEx recommends adding a house / suite / unit number for this building.",
+            }
+          : {}),
       },
       { status: 200 }
     );

@@ -32,6 +32,7 @@ export default function AddressPage() {
   const [saved, setSaved]       = useState(false);
   const [fetchErr, setFetchErr] = useState("");
   const [saveErr, setSaveErr]   = useState("");
+  const [saveWarn, setSaveWarn] = useState("");   // non-blocking FedEx advice (suite optional)
   const a2Ref = useRef(null);   // Apt / Suite field — optional, but focus it when FedEx asks for it
 
   // ── Redirect if not logged in ──
@@ -89,26 +90,25 @@ export default function AddressPage() {
   async function handleSave() {
   
     if (!validate()) return;
-    setSaving(true); setSaveErr(""); setSaved(false);
+    setSaving(true); setSaveErr(""); setSaved(false); setSaveWarn("");
     try {
       const { contact, ...addressFields } = form;
-        console.log(addressFields,"adress");
       const res = await fetch("/api/user/address", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ address: addressFields, contact }),
       });
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
+      const d = await res.json().catch(() => ({}));
 
-        // Apt / Suite is optional — but when FedEx says the building needs a
-        // house/suite number, point the user straight at that field.
+      if (!res.ok) {
+        // Apt / Suite is optional — a wrong suite the user typed still fails,
+        // so point them straight at that field.
         if (res.status === 422 && (d.suiteRequired || d.invalidSuite)) {
           setErrors(er => ({
             ...er,
-            addressline2: d.suiteRequired
-              ? "This address needs a house / suite / unit number — please add it here."
-              : "That suite / unit number wasn't found — please check it.",
+            addressline2: d.invalidSuite
+              ? "That suite / unit number wasn't found — please check it."
+              : "This address needs a house / suite / unit number — please add it here.",
           }));
           setSaveErr("");
           a2Ref.current?.focus();
@@ -118,6 +118,14 @@ export default function AddressPage() {
 
         throw new Error(d.message || `Server error ${res.status}`);
       }
+
+      // Saved. If FedEx only advised a suite number, show it and let the
+      // user continue (address2 stays optional).
+      if (d.warning) {
+        setSaveWarn("Address saved. " + d.warning);
+        return;
+      }
+
       setSaved(true);
       setTimeout(() => setSaved(false), 3500);
       router.push("/my-auction");
@@ -248,6 +256,19 @@ export default function AddressPage() {
           border-radius:10px;padding:12px 16px;
           font-size:13px;color:#B91C1C;font-weight:300;margin-top:12px;
         }
+        .save-warn{
+          display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+          background:#FFFBEB;border:0.5px solid #FDE68A;
+          border-radius:10px;padding:12px 16px;
+          font-size:13px;color:#92400E;font-weight:300;margin-top:12px;
+        }
+        .warn-continue{
+          margin-left:auto;background:#92400E;color:#FFFBEB;border:none;
+          border-radius:999px;padding:7px 15px;font-size:12px;font-weight:600;
+          font-family:inherit;cursor:pointer;transition:background .15s;
+          white-space:nowrap;
+        }
+        .warn-continue:hover{background:#B45309;}
 
         .note-box{
           margin-top:20px;border:0.5px solid #D1D5DB;border-radius:14px;
@@ -408,6 +429,14 @@ export default function AddressPage() {
           {fetchErr && (
             <div className="save-err">
               <AlertCircle size={15} />{fetchErr}
+            </div>
+          )}
+          {saveWarn && (
+            <div className="save-warn">
+              <AlertCircle size={15} />{saveWarn}
+              <button className="warn-continue" onClick={() => router.push("/my-auction")}>
+                Continue →
+              </button>
             </div>
           )}
 
