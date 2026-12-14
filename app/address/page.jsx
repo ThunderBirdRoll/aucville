@@ -1,7 +1,7 @@
 "use client";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Navbar from "../component/Navbar";
 import Footer from "../component/Footer";
 import { MapPin, Phone, CheckCircle, Loader2, AlertCircle, ChevronDown } from "lucide-react";
@@ -32,6 +32,7 @@ export default function AddressPage() {
   const [saved, setSaved]       = useState(false);
   const [fetchErr, setFetchErr] = useState("");
   const [saveErr, setSaveErr]   = useState("");
+  const a2Ref = useRef(null);   // Apt / Suite field — optional, but focus it when FedEx asks for it
 
   // ── Redirect if not logged in ──
   useEffect(() => {
@@ -99,6 +100,22 @@ export default function AddressPage() {
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
+
+        // Apt / Suite is optional — but when FedEx says the building needs a
+        // house/suite number, point the user straight at that field.
+        if (res.status === 422 && (d.suiteRequired || d.invalidSuite)) {
+          setErrors(er => ({
+            ...er,
+            addressline2: d.suiteRequired
+              ? "This address needs a house / suite / unit number — please add it here."
+              : "That suite / unit number wasn't found — please check it.",
+          }));
+          setSaveErr("");
+          a2Ref.current?.focus();
+          a2Ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
         throw new Error(d.message || `Server error ${res.status}`);
       }
       setSaved(true);
@@ -280,17 +297,21 @@ export default function AddressPage() {
               )}
             </div>
 
-            {/* Line 2 */}
+            {/* Line 2 — always optional */}
             <div className="addr-field">
               <label className="addr-label">
                 Apt / Suite / Floor <span className="opt">(optional)</span>
               </label>
               <input
-                className="addr-input"
+                ref={a2Ref}
+                className={`addr-input${errors.addressline2 ? " err" : ""}`}
                 placeholder="Apt 4B"
                 value={form.addressline2}
                 onChange={set("addressline2")}
               />
+              {errors.addressline2 && (
+                <span className="addr-err"><AlertCircle size={11} />{errors.addressline2}</span>
+              )}
             </div>
 
             {/* Contact number */}
@@ -411,7 +432,7 @@ export default function AddressPage() {
             <div className="note-title">Why we need this</div>
             <p className="note-text">
               Your address is used to calculate shipping costs when you win an auction.
-              It's never shared with third parties and can be changed at any time from your account settings.
+              It&apos;s never shared with third parties and can be changed at any time from your account settings.
             </p>
           </div>
         </div>
