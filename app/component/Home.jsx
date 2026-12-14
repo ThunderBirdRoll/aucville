@@ -134,24 +134,6 @@ export default function Hero() {
           font-weight: 800;
           color: #1a7a48;
         }
-        /* hollow (outlined) heading — only where text-stroke is supported */
-        @supports (-webkit-text-stroke: 1px #000) {
-          h1.hero-h1 {
-            color: transparent;
-            -webkit-text-stroke: 2.5px #0a1f14;
-            paint-order: stroke fill;
-          }
-          h1.hero-h1 em {
-            color: transparent;
-            -webkit-text-stroke: 2.5px #1a7a48;
-          }
-        }
-        @media (max-width: 640px) {
-          h1.hero-h1 { letter-spacing: -2px; }
-          @supports (-webkit-text-stroke: 1px #000) {
-            h1.hero-h1, h1.hero-h1 em { -webkit-text-stroke-width: 1.6px; }
-          }
-        }
 
         .subtext {
           font-size: clamp(13px, 1.5vw, 15px);
