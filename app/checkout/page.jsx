@@ -113,19 +113,36 @@ function CheckoutPageInner() {
   const [shippingPrice, setShippingPrice] = useState(null);
   const [shippingLoading, setShippingLoading] = useState(false);
   const [shippingError, setShippingError] = useState(null);
+  const [deliveryMethod, setDeliveryMethod] = useState("shipping"); // "shipping" | "pickup"
+  const [seller, setSeller] = useState(null); // name + phone for local pickup
 
   useEffect(() => {
     if (!orderId) { setError("No order ID provided."); setLoading(false); return; }
     fetch(`/api/orders/info/${orderId}`)
       .then(async (r) => {  const data = await r.json(); if (!r.ok)   throw new Error(data.error || "Something went wrong");; return data; })
-      .then(data => { setOrder(data.order); setLoading(false); })
+      .then(data => {
+        setOrder(data.order);
+        setSeller(data.seller || null);
+        setDeliveryMethod(data.order.deliveryMethod === "pickup" ? "pickup" : "shipping");
+        setLoading(false);
+      })
       .catch(err => { setError(err.message); setLoading(false); });
   }, [orderId]);
 
   useEffect(() => {
     if (!order?._id) return;
+    if (deliveryMethod === "pickup") {
+      // local pickup — no carrier, no FedEx rate, shipping is free
+      // (deferred so the state update isn't synchronous inside the effect)
+      const t = setTimeout(() => {
+        setShippingPrice(0);
+        setShippingLoading(false);
+        setShippingError(null);
+      }, 0);
+      return () => clearTimeout(t);
+    }
     fetchShippingRate();
-  }, [order?._id]);
+  }, [order?._id, deliveryMethod]);
 
   function fetchShippingRate() {
     setShippingLoading(true);
@@ -159,22 +176,11 @@ function CheckoutPageInner() {
 
         .co-root {
           min-height: 100vh;
-          background: #f8fdfb;
+          background: #fff;
           font-family: 'DM Sans', 'Helvetica Neue', sans-serif;
           color: #0a1f14;
           position: relative;
           overflow-x: hidden;
-        }
-
-        .co-root::before {
-          content: '';
-          position: fixed; top: -20%; right: -15%;
-          width: 70%; height: 80%;
-          background: radial-gradient(ellipse at 80% 20%,
-            rgba(52,150,100,0.18) 0%,
-            rgba(187,237,212,0.07) 55%,
-            transparent 72%);
-          pointer-events: none; z-index: 0;
         }
 
         .accent-bar {
@@ -256,12 +262,32 @@ function CheckoutPageInner() {
         @media (max-width: 480px) { .co-addr-grid { grid-template-columns: 1fr; } }
         .co-divider { border: none; border-top: 1px solid rgba(181,212,195,0.45); margin: 14px 0; }
 
+        /* delivery method picker */
+        .co-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 480px) { .co-opts { grid-template-columns: 1fr; } }
+        .co-opt {
+          display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+          padding: 13px 15px; border-radius: 12px; cursor: pointer;
+          border: 1.5px solid rgba(181,212,195,0.7); background: #fff;
+          font-family: inherit; text-align: left;
+          transition: border-color .15s, background .15s, box-shadow .15s;
+        }
+        .co-opt:hover { border-color: #52B788; }
+        .co-opt.on {
+          border-color: #1a7a48; background: rgba(26,122,72,0.05);
+          box-shadow: 0 0 0 3px rgba(26,122,72,0.1);
+        }
+        .co-opt-ico { font-size: 15px; line-height: 1; }
+        .co-opt-t { font-size: 13.5px; font-weight: 600; color: #0a1f14; }
+        .co-opt.on .co-opt-t { color: #145c35; }
+        .co-opt-s { font-size: 11.5px; color: #4d7060; }
+
         @keyframes shimmer {
           0%   { background-position: -600px 0; }
           100% { background-position: 600px 0; }
         }
         .skel {
-          background: linear-gradient(90deg, #eef7f2 25%, #dff0e8 50%, #eef7f2 75%);
+          background: linear-gradient(90deg, #f4f6f5 25%, #e8eeea 50%, #f4f6f5 75%);
           background-size: 600px 100%;
           animation: shimmer 1.4s infinite linear;
           border-radius: 8px;
@@ -317,6 +343,38 @@ function CheckoutPageInner() {
               <div className="co-grid">
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
+                  {/* Delivery method: FedEx shipping OR pickup from the seller */}
+                  <div className="co-card">
+                    <div className="co-card-header">
+                      <h2>Delivery method</h2>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a7a48" strokeWidth="2">
+                        <rect x="1" y="6" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v5h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+                      </svg>
+                    </div>
+                    <div className="co-card-body">
+                      <div className="co-opts">
+                        <button
+                          type="button"
+                          className={`co-opt${deliveryMethod === "shipping" ? " on" : ""}`}
+                          onClick={() => setDeliveryMethod("shipping")}
+                        >
+                          <span className="co-opt-ico">🚛</span>
+                          <span className="co-opt-t">Ship to me</span>
+                          <span className="co-opt-s">FedEx rate calculated at checkout</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`co-opt${deliveryMethod === "pickup" ? " on" : ""}`}
+                          onClick={() => setDeliveryMethod("pickup")}
+                        >
+                          <span className="co-opt-ico">🤝</span>
+                          <span className="co-opt-t">Pick up from seller</span>
+                          <span className="co-opt-s">Free — seller address &amp; phone shown</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="co-card">
                     <div className="co-card-header">
                       <h2>Order Summary</h2>
@@ -333,7 +391,9 @@ function CheckoutPageInner() {
                       </div>
                      <div className="co-row">
   <span className="key">Shipping</span>
-  {shippingLoading ? (
+  {deliveryMethod === "pickup" ? (
+    <span className="val" style={{ color: "#1a7a48" }}>Free (pickup)</span>
+  ) : shippingLoading ? (
     <span className="co-ship-val">
       <svg className="co-spin" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1a7a48" strokeWidth="3">
         <circle cx="12" cy="12" r="10" opacity="0.25" />
@@ -361,7 +421,52 @@ function CheckoutPageInner() {
                     </div>
                   </div>
 
-                  <DeliveryEstimateCard receiverAddress={order.receiverAddress} />
+                  {deliveryMethod === "shipping" && (
+                    <DeliveryEstimateCard receiverAddress={order.receiverAddress} />
+                  )}
+
+                  {deliveryMethod === "pickup" && (
+                    <div className="co-card">
+                      <div className="co-card-header">
+                        <h2>Pickup from seller</h2>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a7a48" strokeWidth="2">
+                          <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
+                        </svg>
+                      </div>
+                      <div className="co-card-body">
+                        <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                          <div style={{
+                            width: 34, height: 34, borderRadius: 9, flexShrink: 0,
+                            display: "flex", alignItems: "center", justifyContent: "center",
+                            background: "rgba(26,122,72,0.08)", fontSize: 15
+                          }}>📍</div>
+                          <div>
+                            <div style={{ fontSize: 14, fontWeight: 600, color: "#0a1f14" }}>
+                              {seller?.name || "Seller"}
+                            </div>
+                            <div style={{ fontSize: 13, color: "#3d5246", lineHeight: 1.7, marginTop: 2 }}>
+                              {[order.senderAddress?.addressline1, order.senderAddress?.addressline2]
+                                .filter(Boolean).join(", ")}
+                              {order.senderAddress?.city ? (
+                                <>, {order.senderAddress.city}{order.senderAddress.state ? `, ${order.senderAddress.state}` : ""} {order.senderAddress.zip || ""}</>
+                              ) : null}
+                              {!order.senderAddress?.addressline1 && "Address shared with the seller's contact"}
+                            </div>
+                            {seller?.contact && (
+                              <div style={{ fontSize: 13.5, color: "#1a7a48", fontWeight: 700, marginTop: 7 }}>
+                                📞 {seller.contact}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <hr className="co-divider" />
+                        <p style={{ fontSize: 12, color: "#6b8a78", lineHeight: 1.65, margin: 0 }}>
+                          No shipping fee — meet the seller at their address to collect your item.
+                          Contact them to arrange a convenient pickup time.
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="co-card">
                     <div className="co-card-header">
@@ -369,8 +474,11 @@ function CheckoutPageInner() {
                     </div>
                     <div className="co-card-body">
                       <div className="co-addr-grid">
-                        <AddressBlock label="Ship to"    address={order.receiverAddress} />
-                      
+                        {deliveryMethod === "shipping" ? (
+                          <AddressBlock label="Ship to" address={order.receiverAddress} />
+                        ) : (
+                          <AddressBlock label="Pickup from" address={order.senderAddress} />
+                        )}
                       </div>
                     </div>
                   </div>
@@ -436,7 +544,7 @@ function CheckoutPageInner() {
                           },
                         }}
                       >
-                        <CheckoutForm amount={totalAmount} orderId={order._id} />
+                        <CheckoutForm amount={totalAmount} orderId={order._id} deliveryMethod={deliveryMethod} />
                       </Elements>
                     )}
                   </div>

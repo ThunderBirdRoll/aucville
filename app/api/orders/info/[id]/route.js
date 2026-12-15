@@ -1,6 +1,7 @@
 import { authOptions } from "../../../auth/[...nextauth]/route";
 import { connectDB } from "../../../../lib/db";
 import Order from "../../../../schema/order";
+import User from "../../../../schema/user";
 
 export async function GET(req, { params }) {
 
@@ -24,5 +25,19 @@ export async function GET(req, { params }) {
 
     console.log("Fetched order:", order);
 
-    return Response.json({ order });
+    // seller contact — used for local pickup (address + phone)
+    let seller = null;
+    if (order.senderId) {
+        const s = await User.findById(order.senderId)
+            .select("name username contact email")
+            .lean();
+        if (s) {
+            seller = {
+                name: s.name || s.username || "Seller",
+                contact: s.contact || null,
+            };
+        }
+    }
+
+    return Response.json({ order, seller });
 }

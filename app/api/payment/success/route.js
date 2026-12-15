@@ -82,34 +82,48 @@ export async function POST(req) {
 
     const itemTitle = auction?.title || "Auction Item";
 
+    // pickup details (shown to the buyer in the confirmation email)
+    const sa = seller.address || order.senderAddress || {};
+    const pickupLabel = [
+      sa.addressline1,
+      sa.addressline2,
+      [sa.city, sa.state, sa.zip].filter(Boolean).join(" "),
+    ].filter(Boolean).join(", ") || "Address shared after coordination";
+
+    // ── Local pickup: buyer collects from the seller — no FedEx shipment,
+    //    no label, no carrier pickup, no shipping charge. ──
+    const isPickup = order.deliveryMethod === "pickup";
+
     // ── Create the FedEx shipment now that payment has cleared ──
     let shipment = null;
     let shipError = null;
 
-    try {
-      const shipRes = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/fedex/ship`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId }),
-      });
-      const shipData = await shipRes.json().catch(() => ({}));
+    if (!isPickup) {
+      try {
+        const shipRes = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/fedex/ship`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId }),
+        });
+        const shipData = await shipRes.json().catch(() => ({}));
 
-      console.log("shipp", shipData);
+        console.log("shipp", shipData);
 
-      if (!shipRes.ok || !shipData.success) {
-        throw new Error(shipData.error || "FedEx shipment creation failed");
+        if (!shipRes.ok || !shipData.success) {
+          throw new Error(shipData.error || "FedEx shipment creation failed");
+        }
+
+        shipment = shipData; // { trackingNumber, labelBase64, sender, receiver, serviceType, shipDate }
+
+        // NOTE: /api/fedex/ship already persists status:"shipped", trackingNumber,
+        // and labelBase64 on the order via its own findByIdAndUpdate — don't
+        // duplicate that DB write here, just mirror it locally for the emails below.
+        order.trackingNumber = shipment.trackingNumber;
+        order.status = "labelled";
+      } catch (err) {
+        shipError = err.message || "Could not create shipment";
+        console.error("FedEx ship error:", shipError);
       }
-
-      shipment = shipData; // { trackingNumber, labelBase64, sender, receiver, serviceType, shipDate }
-
-      // NOTE: /api/fedex/ship already persists status:"shipped", trackingNumber,
-      // and labelBase64 on the order via its own findByIdAndUpdate — don't
-      // duplicate that DB write here, just mirror it locally for the emails below.
-      order.trackingNumber = shipment.trackingNumber;
-      order.status = "labelled";
-    } catch (err) {
-      shipError = err.message || "Could not create shipment";
-      console.error("FedEx ship error:", shipError);
     }
 
     /*
@@ -152,6 +166,15 @@ export async function POST(req) {
               <td style="padding: 8px 0; color: #6b7280;">Order ID</td>
               <td style="padding: 8px 0; color: #111827; font-weight: 600;">${order._id}</td>
             </tr>
+            ${isPickup ? `
+            <tr>
+              <td style="padding: 8px 0; color: #6b7280; width: 40%;">Pickup address</td>
+              <td style="padding: 8px 0; color: #111827; font-weight: 600;">${pickupLabel}</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 0; color: #6b7280;">Seller phone</td>
+              <td style="padding: 8px 0; color: #111827; font-weight: 600;">${seller.contact || "—"}</td>
+            </tr>` : ""}
             ${shipment ? `
             <tr>
               <td style="padding: 8px 0; color: #6b7280;">Tracking Number</td>
@@ -163,7 +186,9 @@ export async function POST(req) {
             <p style="margin: 0; color: ${shipment ? "#065f46" : "#92400e"}; font-size: 14px;">
               ${shipment
           ? "📦 Your order has shipped and is on its way!"
-          : "⏳ The seller has been notified and will prepare your shipment shortly."}
+          : isPickup
+            ? `🤝 Local pickup — contact the seller${seller.contact ? ` at ${seller.contact}` : ""} to arrange a time. No shipping fee was charged.`
+            : "⏳ The seller has been notified and will prepare your shipment shortly."}
             </p>
           </div>
 
@@ -237,7 +262,9 @@ export async function POST(req) {
             <p style="margin: 0; color: ${shipment ? "#065f46" : "#92400e"}; font-size: 14px;">
               ${shipment
           ? "📎 Your FedEx shipping label is attached as a PDF. Print it, attach it to the package."
-          : "⚠️ Automatic label generation failed. Please create the shipping label manually or contact support, then update the order once dispatched."}
+          : isPickup
+            ? "🤝 The buyer chose local pickup — they'll contact you to arrange the hand-off. No shipping label needed."
+            : "⚠️ Automatic label generation failed. Please create the shipping label manually or contact support, then update the order once dispatched."}
             </p>
           </div>
 
@@ -303,7 +330,10 @@ export async function POST(req) {
     // ── Final response ──
     return Response.json({
       success: true,
-      message: "Payment verified, shipment created, and emails sent",
+      message: isPickup
+        ? "Payment verified, pickup order confirmed, emails sent"
+        : "Payment verified, shipment created, and emails sent",
+      deliveryMethod: isPickup ? "pickup" : "shipping",
       shipment: shipment
         ? { trackingNumber: shipment.trackingNumber, serviceType: shipment.serviceType }
         : null,

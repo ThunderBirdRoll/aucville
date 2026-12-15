@@ -24,6 +24,8 @@ const orderSchema = new mongoose.Schema({
   amount: Number,
   shippingAmount: { type: Number, default: null },
   totalAmount: { type: Number, default: null },
+  // how the buyer takes delivery: FedEx shipping (default) or local pickup
+  deliveryMethod: { type: String, enum: ["shipping", "pickup"], default: "shipping" },
   //fedex
   trackingNumber: { type: String, default: null },
   pickupConfirmationCode: String,

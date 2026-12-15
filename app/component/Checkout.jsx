@@ -8,7 +8,7 @@ import {
 } from "@stripe/react-stripe-js";
 import { Loader2, AlertCircle, Lock, CheckCircle2 } from "lucide-react";
 
-const CheckoutPage = ({ amount, orderId }) => {
+const CheckoutPage = ({ amount, orderId, deliveryMethod = "shipping" }) => {
   const stripe = useStripe();
   const elements = useElements();
 
@@ -28,7 +28,7 @@ const CheckoutPage = ({ amount, orderId }) => {
     fetch("/api/payment/create-payment-intent", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount, orderId }),
+      body: JSON.stringify({ amount, orderId, deliveryMethod }),
     })
       .then(async (res) => {
         const data = await res.json().catch(() => ({}));
@@ -44,7 +44,7 @@ const CheckoutPage = ({ amount, orderId }) => {
       });
 
     return () => { cancelled = true; };
-  }, [amount, orderId]);
+  }, [amount, orderId, deliveryMethod]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();

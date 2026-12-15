@@ -7,33 +7,42 @@ const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 export async function POST(request) {
   try {
     await connectDB();
-    const { amount, orderId } = await request.json();
+    const { amount, orderId, deliveryMethod } = await request.json();
 
     if (!orderId) {
       return Response.json({ error: "orderId is required" }, { status: 400 });
     }
+
+    // buyer chooses at checkout: "pickup" (from seller, no shipping) or
+    // "shipping" (FedEx calculates the rate). Anything unknown → shipping.
+    const method = deliveryMethod === "pickup" ? "pickup" : "shipping";
 
     const order = await Order.findById(orderId);
     if (!order) {
       return Response.json({ error: "Order not found" }, { status: 404 });
     }
 
-    // ── Get the live shipping rate — never trust a client-sent shipping number ──
-    const rateRes = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/fedex/rate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId }),
-    });
-    const rateData = await rateRes.json().catch(() => ({}));
+    let shippingPrice = 0;
 
-    if (!rateRes.ok || !rateData.success || typeof rateData.price !== "number") {
-      return Response.json(
-        { error: "Could not calculate shipping cost for this order" },
-        { status: 502 }
-      );
+    if (method === "shipping") {
+      // ── Get the live shipping rate — never trust a client-sent shipping number ──
+      const rateRes = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/fedex/rate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId }),
+      });
+      const rateData = await rateRes.json().catch(() => ({}));
+
+      if (!rateRes.ok || !rateData.success || typeof rateData.price !== "number") {
+        return Response.json(
+          { error: "Could not calculate shipping cost for this order" },
+          { status: 502 }
+        );
+      }
+
+      shippingPrice = rateData.price;
     }
 
-    const shippingPrice = rateData.price;
     const itemAmount = Number(order.amount);
     const totalAmount = itemAmount + shippingPrice;
 
@@ -56,6 +65,7 @@ export async function POST(request) {
         buyerId: order.receiverId.toString(),
         itemAmount: itemAmount.toFixed(2),
         shippingAmount: shippingPrice.toFixed(2),
+        deliveryMethod: method,
       },
     });
 
@@ -63,6 +73,7 @@ export async function POST(request) {
       paymentIntentId: paymentIntent.id,
       shippingAmount: shippingPrice,
       totalAmount,
+      deliveryMethod: method,
     });
 
     return Response.json({
