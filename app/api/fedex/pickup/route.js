@@ -3,6 +3,7 @@ import { connectDB } from "../../../lib/db";
 import Order from "../../../schema/order";
 import User from "../../../schema/user";
 import { getFedexToken } from "../../../lib/fedex.auth";
+import { fedexFetch } from "../../../lib/fedexRetry";
 import { toFedExReadyTimestamp } from "../../../lib/shipDate";
 import { sendEmail } from "../../../lib/sendEmail"
 
@@ -80,7 +81,7 @@ export async function POST(req) {
 
         console.log("FedEx pickup payload:\n", JSON.stringify(payload, null, 2));
 
-        const response = await fetch(
+        const response = await fedexFetch(
             `${process.env.FEDEX_BASE_URL}/pickup/v1/pickups`,
             {
                 method: "POST",
