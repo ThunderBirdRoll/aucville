@@ -81,18 +81,16 @@ export default function Navbar() {
           text-decoration: none; flex-shrink: 0; cursor: pointer;
         }
         .logo-mark {
-          width: 34px; height: 34px; border-radius: 10px;
+          width: 48px; height: 48px; border-radius: 12px;
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0;
-          background: linear-gradient(135deg, #0a1f14, #1a7a48);
-          box-shadow: 0 6px 16px rgba(10,31,20,0.18);
+          overflow: hidden;
         }
-        .logo-mark img {
-          width: 22px; height: 22px; object-fit: contain;
-          filter: brightness(0) invert(1);
+        .logo-mark img, .logo-mark svg {
+          width: 48px; height: 48px; display: block; object-fit: contain;
         }
         .logo-text {
-          font-size: 18px; font-weight: 800; color: #0a1f14;
+          font-size: 20px; font-weight: 800; color: #0a1f14;
           letter-spacing: -0.8px; font-family: 'Inter', sans-serif;
         }
         .logo-text em {
@@ -281,7 +279,7 @@ export default function Navbar() {
         {/* Logo */}
         <div className="logo-wrap" onClick={() => router.push("/")}>
           <div className="logo-mark">
-            <img src="/logo.png" alt="" />
+            <img src="/logo.png" alt="Aucville logo" width="48" height="48" />
           </div>
           <span className="logo-text">Auc<em>ville</em></span>
         </div>

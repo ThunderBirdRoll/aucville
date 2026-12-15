@@ -56,8 +56,8 @@ export default function Footer() {
         }
 
         .ft {
-          background: #0a1f14;
-          color: #ffffff;
+          background: #eef8f2;
+          color: #143d2b;
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
           position: relative;
           overflow: hidden;
@@ -66,19 +66,19 @@ export default function Footer() {
           content: '';
           position: absolute; inset: 0;
           background:
-            radial-gradient(ellipse 55% 70% at 88% -10%, rgba(82,183,136,0.16), transparent 62%),
-            radial-gradient(ellipse 45% 60% at 0% 110%, rgba(26,122,72,0.12), transparent 65%);
+            radial-gradient(ellipse 60% 80% at 100% 0%, rgba(82,183,136,0.16), transparent 60%),
+            radial-gradient(ellipse 40% 50% at 0% 100%, rgba(26,122,72,0.06), transparent 60%);
           pointer-events: none;
         }
 
         .ft-accent {
           height: 3px; width: 100%;
-          background: linear-gradient(90deg, #1a7a48 0%, #52B788 55%, #b7e4cd 100%);
+          background: linear-gradient(90deg, #1a7a48 0%, #52B788 50%, #1a7a48 100%);
         }
 
         .ft-wrap {
           max-width: 1180px; margin: 0 auto;
-          padding: clamp(46px, 6vw, 76px) clamp(18px, 5vw, 48px) 26px;
+          padding: 40px clamp(18px, 5vw, 48px) 22px;
           position: relative; z-index: 1;
         }
 
@@ -91,96 +91,54 @@ export default function Footer() {
 
         .ft-grid {
           display: grid;
-          grid-template-columns: 1.7fr 1fr 1fr 1fr 1.2fr;
-          gap: clamp(24px, 3.4vw, 44px);
-          padding-bottom: clamp(30px, 4vw, 46px);
+          grid-template-columns: 1.6fr 1fr 1fr 1fr;
+          gap: clamp(20px, 3vw, 40px);
+          padding-bottom: 28px;
+          align-items: start;
         }
 
         /* ── brand ── */
         .ft-logo {
+          display: inline-flex; align-items: center; gap: 10px;
+          cursor: pointer; margin-bottom: 12px;
+        }
+        .ft-logo-mark {
+          width: 44px; height: 44px; border-radius: 12px;
+          overflow: hidden; flex-shrink: 0;
+        }
+        .ft-logo-mark img, .ft-logo-mark svg { width: 44px; height: 44px; display: block; object-fit: contain; }
+        .ft-logo-wordmark {
           font-size: 26px; font-weight: 800; letter-spacing: -0.9px;
-          color: #ffffff; cursor: pointer; margin-bottom: 14px;
-          display: inline-block; line-height: 1;
+          color: #143d2b; line-height: 1;
         }
-        .ft-logo span { color: #52B788; }
+        .ft-logo-wordmark span { color: #1a7a48; }
         .ft-tagline {
-          font-size: 13px; color: rgba(255,255,255,0.6);
-          line-height: 1.75; max-width: 280px; margin-bottom: 18px;
-        }
-        .ft-live-badge {
-          display: inline-flex; align-items: center; gap: 8px;
-          border: 1px solid rgba(82,183,136,0.3);
-          background: rgba(82,183,136,0.1);
-          border-radius: 999px; padding: 6px 14px;
-          font-size: 11px; color: #b7e4cd; font-weight: 500;
-          letter-spacing: 0.2px; margin-bottom: 18px;
-        }
-        .ft-live-dot {
-          width: 6px; height: 6px; border-radius: 50%;
-          background: #52B788; flex-shrink: 0;
-          box-shadow: 0 0 0 4px rgba(82,183,136,0.14);
-        }
-        .ft-trust {
-          display: flex; flex-direction: column; gap: 7px;
-          font-size: 11.5px; color: rgba(255,255,255,0.45);
-        }
-        .ft-trust span { display: inline-flex; align-items: center; gap: 7px; }
-        .ft-trust i {
-          width: 5px; height: 5px; border-radius: 50%;
-          background: #1a7a48; box-shadow: 0 0 0 3px rgba(82,183,136,0.12);
-          flex-shrink: 0;
+          font-size: 13px; color: #4f6a5d;
+          line-height: 1.7; max-width: 300px; margin: 0;
         }
 
         /* ── nav columns ── */
         .ft-col-title {
-          font-size: 10.5px; font-weight: 700; color: #52B788;
-          text-transform: uppercase; letter-spacing: 1.5px;
-          margin-bottom: 18px;
+          font-size: 11px; font-weight: 700; color: #1a7a48;
+          text-transform: uppercase; letter-spacing: 1.4px;
+          margin-bottom: 14px;
         }
-        .ft-col-title::after {
-          content: ''; display: block;
-          width: 20px; height: 2px; border-radius: 2px;
-          background: linear-gradient(90deg, #52B788, rgba(82,183,136,0));
-          margin-top: 9px;
-        }
-        .ft-links { display: flex; flex-direction: column; gap: 12px; }
+        .ft-links { display: flex; flex-direction: column; gap: 10px; }
         .ft-link {
           font-size: 13px; font-weight: 400;
-          color: rgba(255,255,255,0.68);
+          color: #4f6a5d;
           cursor: pointer; transition: color .15s, transform .15s;
           background: none; border: none; padding: 0;
           font-family: inherit; text-align: left;
           width: fit-content;
         }
-        .ft-link:hover { color: #ffffff; transform: translateX(4px); }
+        .ft-link:hover { color: #143d2b; transform: translateX(3px); }
         .ft-link span { border-bottom: 1px solid transparent; padding-bottom: 1px; }
-        .ft-link:hover span { border-bottom-color: rgba(82,183,136,0.55); }
-
-        /* ── help card ── */
-        .ft-cta {
-          background: rgba(255,255,255,0.06);
-          border: 1px solid rgba(82,183,136,0.22);
-          border-radius: 16px;
-          padding: 20px 18px;
-          transition: border-color .2s ease, background .2s ease;
-        }
-        .ft-cta:hover { border-color: rgba(82,183,136,0.4); background: rgba(255,255,255,0.08); }
-        .ft-cta-title { font-size: 13.5px; font-weight: 600; color: #ffffff; margin-bottom: 6px; }
-        .ft-cta-sub { font-size: 12px; color: rgba(255,255,255,0.58); line-height: 1.6; margin-bottom: 16px; }
-        .ft-cta-btn {
-          width: 100%;
-          background: #52B788; color: #062014;
-          border: none; border-radius: 999px;
-          padding: 10px 16px; font-size: 12.5px;
-          font-weight: 700; font-family: inherit;
-          cursor: pointer; transition: background .15s, transform .15s;
-          text-align: center;
-        }
-        .ft-cta-btn:hover { background: #7fd3a9; transform: translateY(-1px); }
+        .ft-link:hover span { border-bottom-color: rgba(26,122,72,0.35); }
 
         .ft-hr {
-          height: 1px; margin-bottom: 20px;
-          background: linear-gradient(90deg, rgba(82,183,136,0.35), rgba(255,255,255,0.08) 40%, rgba(255,255,255,0.08));
+          height: 1px; margin-bottom: 16px;
+          background: rgba(20,61,43,0.12);
         }
 
         .ft-bottom {
@@ -188,58 +146,50 @@ export default function Footer() {
           justify-content: space-between;
           gap: 16px; flex-wrap: wrap;
         }
-        .ft-copy { font-size: 12px; color: rgba(255,255,255,0.42); }
-        .ft-copy strong { color: rgba(255,255,255,0.85); font-weight: 600; }
+        .ft-copy { font-size: 12px; color: #5f766c; }
+        .ft-copy strong { color: #143d2b; font-weight: 600; }
 
-        .ft-legal { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-        .ft-legal-link {
-          font-size: 12px; color: rgba(255,255,255,0.5);
-          background: none; border: none; padding: 0;
-          font-family: inherit; cursor: pointer;
-          transition: color .15s;
-        }
-        .ft-legal-link:hover { color: #b7e4cd; }
 
-        .ft-right { display: flex; align-items: center; gap: 16px; }
-        .ft-socials { display: flex; gap: 10px; align-items: center; }
+        .ft-right { display: flex; align-items: center; gap: 14px; }
+        .ft-socials { display: flex; gap: 8px; align-items: center; }
         .ft-social {
-          width: 34px; height: 34px;
+          width: 32px; height: 32px;
           display: flex; align-items: center; justify-content: center;
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.1);
+          background: #ffffff;
+          border: 1px solid rgba(20,61,43,0.14);
           border-radius: 50%;
-          color: rgba(255,255,255,0.6); cursor: pointer;
+          color: #4f6a5d; cursor: pointer;
           transition: color .15s, border-color .15s, background .15s, transform .15s;
         }
         .ft-social:hover {
-          color: #ffffff; background: rgba(82,183,136,0.14);
-          border-color: rgba(82,183,136,0.4); transform: translateY(-2px);
+          color: #ffffff; background: #1a7a48;
+          border-color: #1a7a48; transform: translateY(-2px);
         }
         .ft-top {
           display: inline-flex; align-items: center; gap: 7px;
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.12);
-          border-radius: 999px; padding: 8px 15px;
-          color: rgba(255,255,255,0.7); font-family: inherit;
+          background: #ffffff;
+          border: 1px solid rgba(20,61,43,0.16);
+          border-radius: 999px; padding: 7px 14px;
+          color: #2f5a45; font-family: inherit;
           font-size: 11.5px; font-weight: 600; cursor: pointer;
           transition: color .15s, border-color .15s, background .15s, transform .15s;
         }
         .ft-top:hover {
-          color: #ffffff; border-color: rgba(82,183,136,0.45);
-          background: rgba(82,183,136,0.12); transform: translateY(-2px);
+          color: #ffffff; border-color: #1a7a48;
+          background: #1a7a48; transform: translateY(-2px);
         }
 
-        @media (max-width: 980px) {
-          .ft-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr; }
-          .ft-grid > .ft-cta-col { display: none; }
-        }
-        @media (max-width: 760px) {
-          .ft-grid { grid-template-columns: 1.2fr 1fr 1fr; gap: 28px; }
+        @media (max-width: 860px) {
+          .ft-grid { grid-template-columns: 1.2fr 1fr 1fr; gap: 24px; }
+          .ft-grid > .ft-support-col { grid-column: 1 / -1; }
+          .ft-grid > .ft-support-col .ft-links { flex-direction: row; flex-wrap: wrap; gap: 8px 18px; }
         }
         @media (max-width: 600px) {
-          .ft-grid { grid-template-columns: 1fr 1fr; gap: 26px 18px; }
+          .ft-grid { grid-template-columns: 1fr 1fr; gap: 22px 18px; }
           .ft-grid > .ft-brand-col { grid-column: 1 / -1; }
-          .ft-bottom { flex-direction: column; align-items: flex-start; gap: 14px; }
+          .ft-grid > .ft-support-col { grid-column: auto; }
+          .ft-grid > .ft-support-col .ft-links { flex-direction: column; gap: 10px; }
+          .ft-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
           .ft-right { width: 100%; justify-content: space-between; }
         }
         @media (prefers-reduced-motion: reduce) {
@@ -256,16 +206,14 @@ export default function Footer() {
             {/* Brand */}
             <div className={`ft-brand-col ft-anim ${visible ? "go d1" : ""}`}>
               <div className="ft-logo" onClick={() => router.push("/")}>
-                Auc<span>ville</span>
+                <div className="ft-logo-mark">
+                  <img src="/logo.png" alt="Aucville logo" width="44" height="44" />
+                </div>
+                <span className="ft-logo-wordmark">Auc<span>ville</span></span>
               </div>
               <p className="ft-tagline">
-                Real-time bidding on thousands of items. Verified sellers, every purchase protected.
+                Real-time auctions with verified sellers and secure checkout.
               </p>
-              <span className="ft-live-badge"><span className="ft-live-dot" /> Live auctions, 24/7</span>
-              <div className="ft-trust">
-                <span><i /> Secure payments powered by Stripe</span>
-                <span><i /> Shipping &amp; labels by FedEx</span>
-              </div>
             </div>
 
             {/* Browse */}
@@ -281,23 +229,9 @@ export default function Footer() {
             </div>
 
             {/* Support */}
-            <div className={`ft-anim ${visible ? "go d3" : ""}`}>
+            <div className={`ft-support-col ft-anim ${visible ? "go d4" : ""}`}>
               <div className="ft-col-title">Support</div>
               <div className="ft-links">{renderLinks(SUPPORT_ITEMS)}</div>
-            </div>
-
-            {/* Help card */}
-            <div className={`ft-cta-col ft-anim ${visible ? "go d4" : ""}`}>
-              <div className="ft-col-title">Need help?</div>
-              <div className="ft-cta">
-                <div className="ft-cta-title">Questions about an order?</div>
-                <div className="ft-cta-sub">
-                  Our team can help with shipping, bidding, or account issues.
-                </div>
-                <button className="ft-cta-btn" onClick={() => router.push("/orders")}>
-                  View my orders →
-                </button>
-              </div>
             </div>
 
           </div>
@@ -307,11 +241,6 @@ export default function Footer() {
           <div className={`ft-bottom ft-anim ${visible ? "go d4" : ""}`}>
             <div className="ft-copy">
               © {new Date().getFullYear()} <strong>Aucville</strong>. All rights reserved.
-            </div>
-
-            <div className="ft-legal">
-              <button className="ft-legal-link" onClick={() => router.push("/policy")}>Privacy &amp; Policy</button>
-              <button className="ft-legal-link" onClick={() => router.push("/contact")}>Contact</button>
             </div>
 
             <div className="ft-right">
