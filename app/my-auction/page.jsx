@@ -17,12 +17,29 @@ const CLOUDINARY_UPLOAD_PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESE
 
 const CATEGORIES = ["Electronics", "Fashion", "Home & Living", "Real Estate"];
 
+const ORDER_STATUS_LABELS = {
+  pending_payment: "Process payment",
+  paid: "Paid",
+  labelled: "Preparing shipment",
+  pickup_scheduled: "Pickup scheduled",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
+
 function PlaceOrderButton({ auction }) {
   const router = useRouter();
   const [showConfirm, setShowConfirm] = useState(false);
   const [address, setAddress] = useState(null);
   const [loading, setLoading] = useState(false);
   const [ordered, setOrdered] = useState(auction.orderPlaced ?? false);
+  const [placedOrderId, setPlacedOrderId] = useState(null);
+
+  // the order may already exist from an earlier visit (e.g. buyer closed the
+  // site while payment was pending) — that's when we must offer "Process payment"
+  const existing = auction.order || (placedOrderId
+    ? { _id: placedOrderId, status: "pending_payment" }
+    : null);
 
   const checkAddressAndOpen = async (e) => {
     e.stopPropagation();
@@ -60,6 +77,7 @@ function PlaceOrderButton({ auction }) {
         return;
       }
       setOrdered(true);
+      setPlacedOrderId(data.order._id);
       setShowConfirm(false);
       router.push(`/checkout?orderId=${data.order._id}`);
     } catch {
@@ -74,10 +92,22 @@ function PlaceOrderButton({ auction }) {
     router.push("/address");
   };
 
-  if (ordered) {
+  if (ordered || existing) {
+    if (existing?.status === "pending_payment") {
+      // buyer closed the site before paying — let them resume checkout
+      return (
+        <button
+          className="addr-btn"
+          onClick={(e) => { e.stopPropagation(); router.push(`/checkout?orderId=${existing._id}`); }}
+          style={{ background: "#1a7a48", flexShrink: 0 }}
+        >
+          Process payment
+        </button>
+      );
+    }
     return (
       <button className="addr-btn" disabled style={{ background: "#9CA3AF", cursor: "default" }}>
-        Order placed
+        {ORDER_STATUS_LABELS[existing?.status] || "Order placed"}
       </button>
     );
   }

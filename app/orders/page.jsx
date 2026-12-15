@@ -58,6 +58,7 @@ function InfoRow({ icon: Icon, label, value, mono }) {
 }
 
 function OrderCard({ order, role }) {
+  const router = useRouter();
   const auction = order.auctionId;
   const isSender = role === "sender";
 
@@ -96,13 +97,20 @@ function OrderCard({ order, role }) {
             <div className="order-title">{auction?.title ?? "Untitled item"}</div>
             <div className="order-sub">
               {isSender ? <ArrowUpRight size={11} /> : <ArrowDownLeft size={11} />}
-              {isSender ? "You are shipping this" : "Shipping to you"}
+              {isSender
+                ? (order.deliveryMethod === "pickup" ? "Buyer will pick this up" : "You are shipping this")
+                : (order.deliveryMethod === "pickup" ? "Pick up from seller" : "Shipping to you")}
             </div>
           </div>
         </div>
         <div className="order-head-right">
           <div className="order-amount">${order.amount?.toLocaleString()}</div>
           <StatusBadge status={order.status} />
+          {!isSender && order.status === "pending_payment" && (
+            <button className="pay-now-btn" onClick={() => router.push(`/checkout?orderId=${order._id}`)}>
+              <CreditCard size={11} /> Process payment
+            </button>
+          )}
           {order.status === "paid" && <span>
             Shipping issue — please contact support
           </span>}
@@ -221,6 +229,14 @@ export default function OrdersPage() {
   transition: background .15s;
 }
 .download-label-btn:hover { background: #2D6A4F; }
+.pay-now-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #1a7a48; color: #fff; border: none;
+  border-radius: 8px; padding: 7px 12px;
+  font-size: 11.5px; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: background .15s;
+}
+.pay-now-btn:hover { background: #0f4527; }
         .ord-wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:clamp(28px,5vw,52px) clamp(16px,4vw,40px) 80px}
         .ord-eyebrow{font-size:11px;font-weight:400;color:#52B788;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
         .ord-title{font-size:clamp(22px,3.5vw,34px);font-weight:400;color:#111827;letter-spacing:-0.4px;line-height:1.1;margin-bottom:28px}

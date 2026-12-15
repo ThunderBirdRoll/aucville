@@ -51,9 +51,11 @@ export async function GET() {
   // ── Check which won auctions already have an order placed ──────────────────
   const wonAuctionIds = wonAuctions.map(a => a._id);
   const existingOrders = await Order.find({ auctionId: { $in: wonAuctionIds } })
-    .select("auctionId")
+    .select("auctionId status")
     .lean();
-  const orderedSet = new Set(existingOrders.map(o => String(o.auctionId)));
+  const orderByAuction = new Map(
+    existingOrders.map(o => [String(o.auctionId), { _id: o._id, status: o.status }])
+  );
 
   return Response.json({
     user: {
@@ -80,7 +82,8 @@ export async function GET() {
       category: a.category,
       myWinningAmount: a.myWinningAmount,
       endTime: a.endTime,
-      orderPlaced: orderedSet.has(String(a._id)),
+      orderPlaced: orderByAuction.has(String(a._id)),
+      order: orderByAuction.get(String(a._id)) || null,
     })),
   });
 }
