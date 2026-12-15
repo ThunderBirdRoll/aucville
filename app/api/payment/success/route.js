@@ -264,7 +264,7 @@ export async function POST(req) {
           ? "📎 Your FedEx shipping label is attached as a PDF. Print it, attach it to the package."
           : isPickup
             ? "🤝 The buyer chose local pickup — they'll contact you to arrange the hand-off. No shipping label needed."
-            : "⚠️ Automatic label generation failed. Please create the shipping label manually or contact support, then update the order once dispatched."}
+            : "⚠️ FedEx could not generate the label (service temporarily unavailable). You can retry from your Orders page; if it keeps failing, please contact support."}
             </p>
           </div>
 

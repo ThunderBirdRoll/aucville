@@ -59,6 +59,7 @@ function InfoRow({ icon: Icon, label, value, mono }) {
 
 function OrderCard({ order, role }) {
   const router = useRouter();
+  const [retrying, setRetrying] = useState(false);
   const auction = order.auctionId;
   const isSender = role === "sender";
 
@@ -79,6 +80,27 @@ function OrderCard({ order, role }) {
       URL.revokeObjectURL(url);
     } catch (err) {
       alert("Error downloading label");
+    }
+  }
+
+  async function retryLabel() {
+    setRetrying(true);
+    try {
+      const res = await fetch("/api/fedex/ship", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: order._id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        alert(data.error || "Could not generate label — please try again later");
+        return;
+      }
+      window.location.reload();
+    } catch {
+      alert("Error generating label");
+    } finally {
+      setRetrying(false);
     }
   }
 
@@ -147,6 +169,13 @@ function OrderCard({ order, role }) {
       </div>
 
       {/* ── Buyer notice ── */}
+      {isSender && order.status === "paid" && !order.hasLabel && (
+        <div style={{ padding: "0 20px 20px" }}>
+          <button className="download-label-btn" onClick={retryLabel} disabled={retrying}>
+            <Package size={12} /> {retrying ? "Retrying…" : "Retry label generation"}
+          </button>
+        </div>
+      )}
       {isSender && order.hasLabel && (
         <button className="download-label-btn" onClick={downloadLabel}>
           <Package size={12} /> Download shipping label (PDF)

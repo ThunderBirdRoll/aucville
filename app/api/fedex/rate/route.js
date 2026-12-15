@@ -3,6 +3,7 @@ import { connectDB } from "../../../lib/db"
 import Order from "../../../schema/order";
 import Auction from "../../../schema/auction";
 import { getFedexToken } from "../../../lib/fedex.auth";
+import { fedexFetch } from "../../../lib/fedexRetry";
 
 
 // ----------------------------
@@ -112,7 +113,7 @@ export async function POST(req) {
     // ----------------------------
     // CALL FEDEX API
     // ----------------------------
-    const response = await fetch(
+    const response = await fedexFetch(
       `${process.env.FEDEX_BASE_URL}/rate/v1/rates/quotes`,
       {
         method: "POST",

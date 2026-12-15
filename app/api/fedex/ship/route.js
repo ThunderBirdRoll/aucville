@@ -5,6 +5,7 @@ import Auction from "../../../schema/auction";
 import User from "../../../schema/user";
 import { getFedexToken } from "../../../lib/fedex.auth";
 import { getNextBusinessDay, toFedExDateOnly } from "../../../lib/shipDate"
+import { fedexFetch } from "../../../lib/fedexRetry";
 
 
 export async function POST(req) {
@@ -143,8 +144,8 @@ export async function POST(req) {
             },
         };
 
-        // CALL FEDEX
-        const response = await fetch(
+        // CALL FEDEX (auto-retry on transient 503)
+        const response = await fedexFetch(
             `${process.env.FEDEX_BASE_URL}/ship/v1/shipments`,
             {
                 method: "POST",
