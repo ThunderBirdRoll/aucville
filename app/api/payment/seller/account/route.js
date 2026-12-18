@@ -45,7 +45,7 @@ export async function POST(req) {
                     alreadyCompleted: true,
                 });
             }
-            console.log("Stripe account requirements:", account.requirements.eventually_due.length);
+            console.log("Stripe account requirements:", account.requirements?.eventually_due?.length ?? 0);
 
 
 
@@ -58,17 +58,20 @@ export async function POST(req) {
 
     // Only create a new Stripe account if one doesn't exist yet
     if (!stripeAccountId) {
+        const country = (user.address?.country || "US").toUpperCase();
         try {
             const account = await stripe.accounts.create({
                 type: "express",
                 email,
-                country: user.address?.country || "US",
+                country,
 
                 capabilities: {
                     transfers: { requested: true },
                 },
             },
-                { idempotencyKey: `acct-create-${user._id}` }
+                // include country so a failed attempt doesn't poison retries
+                // with a cached idempotency response after the address is fixed
+                { idempotencyKey: `acct-create-${user._id}-${country}` }
             );
 
             stripeAccountId = account.id;
@@ -81,6 +84,14 @@ export async function POST(req) {
         }
         catch (error) {
             console.error("Error creating Stripe account:", error);
+            // Cross-border accounts (e.g. PK) need payouts enabled on the platform.
+            // Give the seller a clear, actionable message instead of a generic 500.
+            if (/service agreement|cross-border|not supported/i.test(error.message || "")) {
+                return Response.json(
+                    { error: `Payout setup isn't available for country ${country} yet. Please use a US address (or contact support).` },
+                    { status: 400 }
+                );
+            }
             return Response.json({ error: "Failed to create Stripe account" }, { status: 500 });
         }
     }
