@@ -57,7 +57,7 @@ export async function POST(req) {
     // ── Idempotency guard ──
     // If this order was already marked paid/shipped (e.g. webhook + client both
     // fired, or the user double-submitted), don't re-ship or re-email.
-    if (["paid", "labelled", "shipped", "delivered"].includes(order.status)) {
+    if (["paid", "labelled", "pickup_scheduled", "shipped", "delivered"].includes(order.status)) {
       return Response.json({
         success: true,
         message: "Order already processed",
@@ -130,6 +130,7 @@ export async function POST(req) {
       EMAIL TO BUYER
     */
 
+    try {
     await sendEmail({
       to: buyer.email,
       subject: "Your Purchase is Confirmed 🎉",
@@ -207,6 +208,9 @@ export async function POST(req) {
     </div>
   `,
     });
+    } catch (emailErr) {
+      console.error("[payment/success] buyer email failed:", emailErr.message);
+    }
     /*
       EMAIL TO SELLER (with shipping label PDF attached, if shipment succeeded)
     */
@@ -298,8 +302,11 @@ export async function POST(req) {
       ];
     }
 
-    await sendEmail(sellerEmailPayload);
-
+    try {
+      await sendEmail(sellerEmailPayload);
+    } catch (emailErr) {
+      console.error("[payment/success] seller email failed:", emailErr.message);
+    }
 
     let pickupError = null;
      if(shipment){

@@ -133,8 +133,11 @@ function OrderCard({ order, role }) {
               <CreditCard size={11} /> Process payment
             </button>
           )}
-          {order.status === "paid" && <span>
+          {order.status === "paid" && order.deliveryMethod === "shipping" && <span>
             Shipping issue — please contact support
+          </span>}
+          {order.status === "paid" && order.deliveryMethod === "pickup" && <span>
+            {isSender ? "Buyer will collect from your address" : "Seller will contact you for pickup"}
           </span>}
         </div>
       </div>
