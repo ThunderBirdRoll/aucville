@@ -30,6 +30,13 @@ export async function POST(req) {
                 { status: 400 }
             );
         }
+        // Local pickup: buyer collects from the seller — no FedEx label/tracking.
+        if (order.deliveryMethod === "pickup") {
+            return NextResponse.json(
+                { success: false, error: "Local pickup order — no FedEx shipping label is needed" },
+                { status: 400 }
+            );
+        }
 
         // GET SENDER (seller)
         const sender = await User.findById(order.senderId);

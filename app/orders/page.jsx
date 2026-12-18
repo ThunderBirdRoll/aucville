@@ -156,27 +156,31 @@ function OrderCard({ order, role }) {
       <div className="order-body">
         <div className="addr-col">
           <div className="addr-col-hdr"><MapPin size={12} />
-            {isSender ? "Ship from (your address)" : "Ship from (seller)"}
+            {isSender
+              ? (order.deliveryMethod === "pickup" ? "Pickup location (your address)" : "Ship from (your address)")
+              : (order.deliveryMethod === "pickup" ? "Pickup from (seller)" : "Ship from (seller)")}
           </div>
           <AddressBlock address={order.senderAddress} />
         </div>
+        {order.deliveryMethod !== "pickup" && (
         <div className="addr-col">
           <div className="addr-col-hdr"><MapPin size={12} />
             {isSender ? "Ship to (buyer)" : "Ship to (your address)"}
           </div>
           <AddressBlock address={order.receiverAddress} />
         </div>
+        )}
       </div>
 
       {/* ── Buyer notice ── */}
-      {isSender && order.status === "paid" && !order.hasLabel && (
+      {isSender && order.deliveryMethod !== "pickup" && order.status === "paid" && !order.hasLabel && (
         <div style={{ padding: "0 20px 20px" }}>
           <button className="download-label-btn" onClick={retryLabel} disabled={retrying}>
             <Package size={12} /> {retrying ? "Retrying…" : "Retry label generation"}
           </button>
         </div>
       )}
-      {isSender && order.hasLabel && (
+      {isSender && order.deliveryMethod !== "pickup" && order.hasLabel && (
         <button className="download-label-btn" onClick={downloadLabel}>
           <Package size={12} /> Download shipping label (PDF)
         </button>
