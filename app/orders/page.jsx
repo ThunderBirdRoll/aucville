@@ -164,6 +164,9 @@ function OrderCard({ order, role }) {
               : (order.deliveryMethod === "pickup" ? "Pickup from (seller)" : "Ship from (seller)")}
           </div>
           <AddressBlock address={order.senderAddress} />
+          {order.deliveryMethod === "pickup" && !isSender && order.sellerContact && (
+            <div className="pickup-phone">📞 Seller: {order.sellerContact}</div>
+          )}
         </div>
         {order.deliveryMethod !== "pickup" && (
         <div className="addr-col">
@@ -305,6 +308,7 @@ export default function OrdersPage() {
         .order-body{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 0;border-top:0.5px solid #F3F4F6}
         .addr-col-hdr{font-size:10.5px;font-weight:500;color:#374151;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
         .addr-text{font-size:13px;color:#374151;font-weight:300;line-height:1.7}
+        .pickup-phone{font-size:12.5px;color:#1a7a48;font-weight:600;margin-top:8px}
         .addr-empty{font-size:12.5px;color:#9CA3AF;font-weight:300;font-style:italic}
 
         .order-locked{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9CA3AF;font-weight:300;padding-top:14px}

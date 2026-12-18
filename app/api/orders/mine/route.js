@@ -20,12 +20,23 @@ export async function GET() {
 
   const receivedOrdersRaw = await Order.find({ receiverId: user._id })
     .populate("auctionId", "title imageUrl")
+    .populate("senderId", "username contact")
     .sort({ createdAt: -1 })
     .lean();
 
+  // strip the base64 label (it can be huge) but keep its presence flag.
+  // For buyer orders also expose the seller's phone for local pickup.
   const stripLabel = (o) => {
     const { labelBase64, ...rest } = o;
-    return { ...rest, hasLabel: !!labelBase64 };
+    const populatedSeller = o.senderId && typeof o.senderId === "object" && "contact" in o.senderId
+      ? o.senderId
+      : null;
+    return {
+      ...rest,
+      senderId: populatedSeller ? populatedSeller._id : o.senderId,
+      sellerContact: populatedSeller?.contact || null,
+      hasLabel: !!labelBase64,
+    };
   };
 
   const sentOrders = sentOrdersRaw.map(stripLabel);
