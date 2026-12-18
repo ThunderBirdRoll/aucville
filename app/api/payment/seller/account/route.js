@@ -87,10 +87,13 @@ export async function POST(req) {
 
     try {
         // Generate onboarding link (works for both new and existing accounts)
+        // Use the actual site origin so Stripe redirects back to the live domain.
+        // (NEXT_PUBLIC_BASE_URL in dev is localhost and would break production.)
+        const baseUrl = req.nextUrl?.origin || new URL(req.url).origin;
         const accountLink = await stripe.accountLinks.create({
             account: stripeAccountId,
-            refresh_url: `${process.env.NEXT_PUBLIC_BASE_URL}/seller/onboard/refresh`,
-            return_url: `${process.env.NEXT_PUBLIC_BASE_URL}/seller/onboard/complete`,
+            refresh_url: `${baseUrl}/seller/onboard/refresh`,
+            return_url: `${baseUrl}/seller/onboard/complete`,
             type: "account_onboarding",
         });
         return Response.json({ url: accountLink.url });

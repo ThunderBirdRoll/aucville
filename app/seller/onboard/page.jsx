@@ -7,30 +7,41 @@ import Navbar from "../../component/Navbar"
 export default function OnboardPage() {
   const { data: session } = useSession();
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const router = useRouter();
 
   async function handleSetup() {
+    // Without a session the API returns 401 — don't leave the spinner running.
+    if (!session?.user?.id) {
+      router.push(`/login?callbackUrl=${encodeURIComponent("/seller/onboard")}`);
+      return;
+    }
+
     try {
       setLoading(true);
+      setErrorMsg("");
       const res = await fetch("/api/payment/seller/account", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sellerId: session?.user?.id || "",
-          email: session?.user?.email || "",
+          sellerId: session.user.id,
+          email: session.user.email || "",
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not start Stripe setup. Please try again.");
       if (data.alreadyCompleted) {
         router.push("/my-auction");
         return;
       }
       if (data.url) {
         window.location.href = data.url;
-      } 
+        return;
+      }
+      throw new Error("Stripe did not return a setup link. Please try again.");
     } catch (error) {
       setLoading(false);
-      alert("Something went wrong. Please try again.");
+      setErrorMsg(error.message || "Something went wrong. Please try again.");
     }
   }
 
@@ -262,6 +273,14 @@ export default function OnboardPage() {
           gap: 5px;
         }
 
+        .ob-error {
+          background: rgba(220, 38, 38, 0.06);
+          border: 1px solid rgba(220, 38, 38, 0.2);
+          color: #b91c1c; border-radius: 11px;
+          padding: 12px 14px; margin-bottom: 18px;
+          font-size: 12.5px; line-height: 1.55;
+        }
+
         .ob-footer-lock {
           width: 12px;
           height: 12px;
@@ -324,6 +343,10 @@ export default function OnboardPage() {
                 You'll be redirected to Stripe to complete setup securely. We never store your banking details.
               </p>
             </div>
+
+            {errorMsg && (
+              <div className="ob-error" role="alert">{errorMsg}</div>
+            )}
 
             <button
               className="ob-btn"

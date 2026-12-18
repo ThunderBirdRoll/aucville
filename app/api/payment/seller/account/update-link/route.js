@@ -6,7 +6,7 @@ import { connectDB } from "../../../../../lib/db";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-export async function POST() {
+export async function POST(req) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
@@ -19,10 +19,11 @@ export async function POST() {
   }
 
   try {
+    const baseUrl = req.nextUrl?.origin || new URL(req.url).origin;
     const accountLink = await stripe.accountLinks.create({
       account: user.stripeAccountId,
-      refresh_url: `${process.env.NEXT_PUBLIC_BASE_URL}/seller/onboard/refresh`,
-      return_url: `${process.env.NEXT_PUBLIC_BASE_URL}/seller/onboard/complete`,
+      refresh_url: `${baseUrl}/seller/onboard/refresh`,
+      return_url: `${baseUrl}/seller/onboard/complete`,
       type: "account_onboarding",
     });
     return Response.json({ url: accountLink.url });
