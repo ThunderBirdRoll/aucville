@@ -56,19 +56,15 @@ export default function Footer() {
         }
 
         .ft {
-          background: #eef8f2;
+          background: #ffffff;
           color: #143d2b;
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
           position: relative;
           overflow: hidden;
         }
         .ft::before {
-          content: '';
-          position: absolute; inset: 0;
-          background:
-            radial-gradient(ellipse 60% 80% at 100% 0%, rgba(82,183,136,0.16), transparent 60%),
-            radial-gradient(ellipse 40% 50% at 0% 100%, rgba(26,122,72,0.06), transparent 60%);
-          pointer-events: none;
+          content: none;
+          display: none;
         }
 
         .ft-accent {
