@@ -4,6 +4,7 @@ import Order from "../../../schema/order";
 import Auction from "../../../schema/auction";
 import { getFedexToken } from "../../../lib/fedex.auth";
 import { fedexFetch } from "../../../lib/fedexRetry";
+import { isInternalOrOrderParty } from "../../../lib/internalAuth";
 
 
 // ----------------------------
@@ -31,6 +32,11 @@ export async function POST(req) {
         { success: false, error: "Order not found" },
         { status: 404 }
       );
+    }
+
+    // Internal server calls, or the buyer/seller of this order (checkout UI).
+    if (!(await isInternalOrOrderParty(req, order, ["receiverId", "senderId"]))) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
     // ----------------------------

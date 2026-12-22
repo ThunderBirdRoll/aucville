@@ -28,6 +28,8 @@ const orderSchema = new mongoose.Schema({
   deliveryMethod: { type: String, enum: ["shipping", "pickup"], default: "shipping" },
   //fedex
   trackingNumber: { type: String, default: null },
+  // last FedEx ship error (shown to the buyer/seller in Orders)
+  lastShipError: { type: String, default: null },
   pickupConfirmationCode: String,
   pickupLocation: String,
   pickupScheduledAt: Date,
@@ -40,6 +42,10 @@ const orderSchema = new mongoose.Schema({
   stripeTransferId: { type: String, default: null },
   // store Stripe PaymentIntent ID for later reference buyer pays
   paymentIntentId: String,
+  // set by fulfillOrder when the payment is claimed for fulfilment
+  paidAt: { type: Date, default: null },
+  // last fulfilment failure(s), e.g. "ship: FedEx ship failed | pickup: ..."
+  fulfillmentError: { type: String, default: null },
   status: { type: String, enum: ["pending_payment", "paid", "labelled", "pickup_scheduled", "shipped", "delivered", "cancelled"], default: "pending_payment" },
 }, { timestamps: true });
 

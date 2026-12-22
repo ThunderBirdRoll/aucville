@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Navbar from "../component/Navbar";
 import Footer from "../component/Footer";
 import {
@@ -21,6 +22,19 @@ const STATUS_META = {
   delivered: { label: "Delivered", icon: CheckCircle, color: "#1B3A2D", bg: "rgba(82,183,136,0.1)", border: "rgba(82,183,136,0.3)" },
   cancelled: { label: "Cancelled", icon: X, color: "#B91C1C", bg: "rgba(239,68,68,0.08)", border: "rgba(239,68,68,0.25)" },
 };
+
+// Turn the raw FedEx error stored on the order into something a buyer can act on.
+const SHIP_ERROR_HINTS = {
+  "SHIPPER.POSTALSTATE.MISMATCH": "The seller's shipping address is invalid (state/ZIP mismatch)",
+  "SHIPPER.ACCOUNT.INVALID": "The shipping account is not valid",
+  "RECIPIENT.ADDRESS.INVALID": "The delivery address is invalid",
+};
+
+function shipErrorText(raw) {
+  if (!raw) return "The shipping label could not be created";
+  const code = String(raw).split(":")[0]?.trim();
+  return SHIP_ERROR_HINTS[code] || raw;
+}
 
 function StatusBadge({ status }) {
   const meta = STATUS_META[status] ?? STATUS_META.pending_payment;
@@ -86,14 +100,13 @@ function OrderCard({ order, role }) {
   async function retryLabel() {
     setRetrying(true);
     try {
-      const res = await fetch("/api/fedex/ship", {
+      const res = await fetch(`/api/orders/${order._id}/label`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: order._id }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        alert(data.error || "Could not generate label — please try again later");
+        const fedexMsg = data.details?.errors?.[0]?.message;
+        alert(fedexMsg || data.error || "Could not generate label — please try again later");
         return;
       }
       window.location.reload();
@@ -133,9 +146,12 @@ function OrderCard({ order, role }) {
               <CreditCard size={11} /> Process payment
             </button>
           )}
-          {order.status === "paid" && order.deliveryMethod === "shipping" && <span>
-            Shipping issue — please contact support
-          </span>}
+          {order.status === "paid" && order.deliveryMethod === "shipping" && (
+            <span style={{ color: "#111827" }}>
+              Shipping issue: {shipErrorText(order.lastShipError)} ·{" "}
+              <Link href="/#contact" className="support-link">Contact support</Link>
+            </span>
+          )}
           {order.status === "paid" && order.deliveryMethod === "pickup" && (
             <span style={{ color: "#111827" }}>
               {isSender ? "Buyer will collect from your address" : "Contact seller for pickup"}
@@ -311,6 +327,7 @@ export default function OrdersPage() {
         .addr-col-hdr{font-size:10.5px;font-weight:500;color:#374151;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
         .addr-text{font-size:13px;color:#374151;font-weight:300;line-height:1.7}
         .pickup-phone{font-size:12.5px;color:#1a7a48;font-weight:600;margin-top:8px}
+        .support-link{color:#1a7a48;font-weight:600;text-decoration:underline;text-underline-offset:2px}
         .addr-empty{font-size:12.5px;color:#9CA3AF;font-weight:300;font-style:italic}
 
         .order-locked{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9CA3AF;font-weight:300;padding-top:14px}

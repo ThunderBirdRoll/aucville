@@ -17,6 +17,7 @@ const CheckoutPage = ({ amount, orderId, deliveryMethod = "shipping" }) => {
   const [fetchingIntent, setFetchingIntent] = useState(true);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState("idle"); // idle | processing | succeeded
+  const [notice, setNotice] = useState(""); // calm note on the success screen
 
   useEffect(() => {
     if (!amount || !orderId) return;
@@ -32,7 +33,13 @@ const CheckoutPage = ({ amount, orderId, deliveryMethod = "shipping" }) => {
     })
       .then(async (res) => {
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "Could not start payment session.");
+        if (!res.ok) {
+          if (res.status === 401) throw new Error("Your session expired. Please log in again.");
+          if (res.status === 403) throw new Error("This order doesn't belong to your account.");
+          if (res.status === 409) throw new Error(data.error || "This order is already paid or a payment is in progress.");
+          if (res.status === 502) throw new Error("We couldn't calculate shipping right now. Please try again in a moment.");
+          throw new Error(data.error || "Could not start payment session.");
+        }
         if (!data.clientSecret) throw new Error("Payment session is missing a client secret.");
         if (!cancelled) setClientSecret(data.clientSecret);
       })
@@ -90,14 +97,24 @@ const CheckoutPage = ({ amount, orderId, deliveryMethod = "shipping" }) => {
           const data = await res.json().catch(() => ({}));
 
           if (!res.ok) {
-            // Payment succeeded on Stripe's side, but fulfillment failed —
-            // don't tell the user it's fully done.
-            setErrorMessage(
-              "Your payment went through, but we couldn't finish setting up your order. Please contact support with this reference: " + paymentIntent.id
-            );
+            // Payment succeeded on Stripe's side, but fulfillment failed.
+            if (res.status === 401 || res.status === 403) {
+              setErrorMessage(
+                "Your session expired, but your payment was received. Please log in and check your Orders page."
+              );
+            } else {
+              setErrorMessage(
+                "Your payment went through, but we couldn't finish setting up your order. Please contact support with this reference: " + paymentIntent.id
+              );
+            }
             return;
           }
 
+          // alreadyProcessed / shipFailed / pickupFailed are NOT errors:
+          // the payment is confirmed, only shipping may still be pending.
+          if (data.shipFailed || data.pickupFailed) {
+            setNotice("Your payment was received. The seller will ship your order shortly.");
+          }
           setStatus("succeeded"); // only now, after fulfillment is confirmed
         } catch (err) {
           setErrorMessage(
@@ -166,7 +183,7 @@ const CheckoutPage = ({ amount, orderId, deliveryMethod = "shipping" }) => {
           Payment successful
         </div>
         <div style={{ fontSize: 13, color: "#6B7280", fontWeight: 300 }}>
-          Your order is confirmed and being processed.
+          {notice || "Your order is confirmed and being processed."}
         </div>
       </div>
     );

@@ -1,35 +1,64 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
 
 export default function OnboardRefresh() {
   const [loading, setLoading] = useState(false);
-  const { data: session } = useSession();
+  const router = useRouter();
+  const started = useRef(false);
+
+  async function post(url, body) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { res, data };
+  }
 
   async function retry() {
     setLoading(true);
-    const res = await fetch("/api/payment/seller/account", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sellerId: session?.user?.id,
-        email: session?.user?.email,
-      }),
-    });
-      const { url } = await res.json();
-      if (!res.ok || !url) {
-    alert("Could not generate a new onboarding link. Please try again.");
-    setLoading(false);
-    return;
+    try {
+      // Where to land after Stripe (kept from the expired link). Same-site paths only.
+      const n = new URLSearchParams(window.location.search).get("next");
+      const returnTo = n && n.startsWith("/") && !n.startsWith("//") ? n : "/my-auction";
+
+      // update-link picks the right form: onboarding if something is required,
+      // or only the extra fields if just eventually_due is left.
+      let { res, data } = await post("/api/payment/seller/account/update-link", { returnTo });
+
+      // No Stripe account yet -> create one (first-time onboarding)
+      if (res.status === 404) {
+        ({ res, data } = await post("/api/payment/seller/account", { returnTo }));
+      }
+
+      if (res.status === 401) {
+        router.push(`/login?callbackUrl=${encodeURIComponent("/seller/onboard")}`);
+        return;
+      }
+      if (data.alreadyCompleted) {
+        router.push(`/seller/onboard/complete?next=${encodeURIComponent(returnTo)}`);
+        return;
+      }
+      if (!res.ok || !data.url) throw new Error(data.error || "no url");
+
+      window.location.href = data.url;
+    } catch (e) {
+      console.error("refresh onboarding link failed:", e);
+      alert("Could not generate a new onboarding link. Please try again.");
+      setLoading(false);
+    }
   }
-  
-    window.location.href = url;
-  }
-  // optional but better UX — auto-retry on mount
+
+  // Auto-get a fresh link once (ref guard stops React strict-mode double fire)
   useEffect(() => {
-    retry(); // immediately get a fresh link when they land here
+    if (started.current) return;
+    started.current = true;
+    retry();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   return (
     <div style={{
       minHeight: "100vh", display: "flex", flexDirection: "column",

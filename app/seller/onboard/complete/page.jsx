@@ -2,24 +2,47 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+// Same-site paths only (blocks open redirects like //evil.com)
+function safeNext(n) {
+  return n && n.startsWith("/") && !n.startsWith("//") ? n : "/my-auction";
+}
+
 export default function OnboardComplete() {
   const router = useRouter();
   const [status, setStatus] = useState("checking"); // "checking" | "success" | "incomplete" | "error"
+  const [next, setNext] = useState("/my-auction");
 
   useEffect(() => {
+    let cancelled = false;
+    let timer;
+
+    const target = safeNext(new URLSearchParams(window.location.search).get("next"));
+    setNext(target);
+
     fetch("/api/payment/seller/account/complete", { method: "POST" })
       .then(async (res) => {
         const data = await res.json().catch(() => ({}));
-        console.log(data.success);
+        if (cancelled) return;
+        if (res.status === 401) {
+          router.push(`/login?callbackUrl=${encodeURIComponent("/seller/onboard")}`);
+          return;
+        }
         if (data.success) {
           setStatus("success");
-          setTimeout(() => router.push("/my-auction"), 2500);
-        } else {
+          timer = setTimeout(() => router.push(target), 2500);
+        } else if (res.ok) {
           setStatus("incomplete");
+        } else {
+          setStatus("error");
         }
       })
-      .catch(() => setStatus("error"));
-  }, []);
+      .catch(() => !cancelled && setStatus("error"));
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [router]);
 
   if (status === "checking") {
     return <CenteredMessage title="Checking your account…" subtitle="One moment." />;
@@ -30,7 +53,10 @@ export default function OnboardComplete() {
       <CenteredMessage
         title="Almost there"
         subtitle="A few more details are needed to finish setting up payouts."
-        action={{ label: "Finish setup", href: "/seller/onboard/refresh" }}
+        action={{
+          label: "Finish setup",
+          href: `/seller/onboard/refresh?next=${encodeURIComponent(next)}`,
+        }}
       />
     );
   }
@@ -42,7 +68,7 @@ export default function OnboardComplete() {
   return (
     <CenteredMessage
       title="Payout account connected!"
-      subtitle="Redirecting you to your auctions…"
+      subtitle="Redirecting you…"
       success
     />
   );

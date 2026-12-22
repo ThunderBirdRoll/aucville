@@ -22,18 +22,27 @@ export async function GET() {
     User.findById(session.user.id).select("stripeAccountId"),
   ]);
 
-  const needsPayout = !!hasAuction && !user?.stripeAccountId;
-
+  let needsPayout = !!hasAuction && !user?.stripeAccountId;
   let needsMoreInfo = false;
+  let payoutsReady = false; // onboarding finished -> can open Stripe dashboard
+
   if (user?.stripeAccountId) {
     try {
       const account = await stripe.accounts.retrieve(user.stripeAccountId);
-      needsMoreInfo = (account.requirements?.eventually_due?.length ?? 0) > 0;
+
+      if (hasAuction && !account.details_submitted) {
+        // Started onboarding but never finished -> "Set up payouts" banner
+        needsPayout = true;
+      } else {
+        // eventually_due also contains currently_due and past_due
+        needsMoreInfo = (account.requirements?.eventually_due?.length ?? 0) > 0;
+        payoutsReady = !!(account.details_submitted && account.payouts_enabled);
+      }
     } catch (err) {
-      console.error("Error retrieving Stripe account for requirements check:", err);
+      console.error("Error retrieving Stripe account for requirements check:", err.code || err.message);
       // fail silently — don't block the whole route on a Stripe hiccup
     }
   }
 
-  return Response.json({ needsPayout, needsMoreInfo });
+  return Response.json({ needsPayout, needsMoreInfo, payoutsReady });
 }

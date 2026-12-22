@@ -16,6 +16,16 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Environment variables
+
+Besides the usual Next.js / database / Stripe / FedEx / email variables, this app needs:
+
+- `INTERNAL_API_KEY` — shared secret for internal server-to-server calls. `/api/fedex/ship` and `/api/fedex/pickup` reject any request that doesn't send it in the `x-internal-key` header, so they can't be triggered from the browser.
+- `NEXT_PUBLIC_BASE_URL` — public origin of the app; internal calls and Stripe redirects are built from it.
+- `STRIPE_WEBHOOK_SECRET` — used by `/api/webhooks/stripe` to verify Stripe events.
+
+Keep `.env` out of git (it's already ignored).
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

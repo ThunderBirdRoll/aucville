@@ -4,10 +4,14 @@ import Order from "../../../schema/order";
 import User from "../../../schema/user";
 import { getFedexToken } from "../../../lib/fedex.auth";
 import { fedexFetch } from "../../../lib/fedexRetry";
+import { isInternalRequest } from "../../../lib/internalAuth";
 import { toFedExReadyTimestamp } from "../../../lib/shipDate";
 import { sendEmail } from "../../../lib/sendEmail"
 
 export async function POST(req) {
+    if (!isInternalRequest(req)) {
+        return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
     try {
         const { orderId } = await req.json();
 

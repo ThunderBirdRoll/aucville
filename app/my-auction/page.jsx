@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import {
   User, Mail, MapPin, Plus, Gavel, Trophy,
   Clock, CheckCircle, BarChart2, Loader2, AlertCircle,
-  ChevronRight, Package, Edit2, Upload, Link, X, ImageIcon, ShoppingCart
+  ChevronRight, Package, Edit2, Upload, Link, X, ImageIcon, ShoppingCart, ExternalLink
 } from "lucide-react";
 
 const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
@@ -47,7 +47,6 @@ function PlaceOrderButton({ auction }) {
     try {
       const res = await fetch("/api/user/me");
       const data = await res.json();
-      console.log("data", data);
       const addr = data.address;
       const hasAddress = addr && (addr.addressline1 || addr.city);
       if (!hasAddress) {
@@ -230,25 +229,35 @@ function PayoutBanner({ router }) {
   );
 }
 
-function MoreInfoNeededBanner({ router }) {
+function MoreInfoNeededBanner({ onResolved }) {
   const [loading, setLoading] = useState(false);
 
   const goUpdate = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/payment/seller/account", { method: "POST" });
-      const data = await res.json();
+      // returnTo: after Stripe, send the seller back to the page they came from
+      // update-link: Express dashboard if only optional info is left,
+      // otherwise resumes Stripe onboarding (never restarts from scratch)
+      const res = await fetch("/api/payment/seller/account/update-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ returnTo: window.location.pathname }),
+      });
+      const data = await res.json().catch(() => ({}));
       if (data.url) {
-        window.location.href = data.url;
+        window.location.href = data.url; // page unloads, keep spinner on
       } else if (data.alreadyCompleted) {
-        // shouldn't normally hit this if needsMoreInfo was true, but handle gracefully
-        window.location.reload();
+        // Stripe needs nothing more right now -> stop the spinner and hide the banner
+        setLoading(false);
+        onResolved?.();
       } else {
-        alert(data.error || "Could not open update form.");
+        console.error("update-link response:", res.status, data);
+        alert(data.error || `Could not open update form (HTTP ${res.status}).`);
         setLoading(false);
       }
-    } catch {
-      alert("Something went wrong.");
+    } catch (e) {
+      console.error("update-link request failed:", e);
+      alert(`Something went wrong: ${e?.message || "network error"}`);
       setLoading(false);
     }
   };
@@ -286,6 +295,70 @@ function MoreInfoNeededBanner({ router }) {
         style={{ flexShrink: 0, background: "#1D4ED8" }}
       >
         {loading ? "Loading…" : "Update details"}
+      </button>
+    </div>
+  );
+}
+
+function PayoutsCard() {
+  const [loading, setLoading] = useState(false);
+
+  const openDashboard = async () => {
+    setLoading(true);
+    // Open the tab right away (inside the click) so popup blockers allow it
+    const win = window.open("", "_blank");
+    try {
+      const res = await fetch("/api/payment/seller/account/dashboard-link", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (data.url) {
+        if (win) win.location.href = data.url;
+        else window.location.href = data.url;
+      } else {
+        win?.close();
+        alert(data.error || `Could not open your Stripe dashboard (HTTP ${res.status}).`);
+      }
+    } catch (e) {
+      win?.close();
+      console.error("dashboard-link failed:", e);
+      alert("Could not open your Stripe dashboard. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div
+      className="anim go"
+      style={{
+        display: "flex", alignItems: "center", gap: 14,
+        background: "rgba(82,183,136,0.08)",
+        border: "1px solid rgba(82,183,136,0.3)",
+        borderRadius: 16, padding: "16px 20px",
+        marginBottom: 14, fontFamily: "'DM Sans', sans-serif",
+      }}
+    >
+      <div style={{
+        width: 38, height: 38, borderRadius: 10, flexShrink: 0,
+        background: "rgba(82,183,136,0.15)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+      }}>
+        <CheckCircle size={18} stroke="#1B3A2D" />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: "#111827", marginBottom: 2 }}>
+          Payouts connected
+        </div>
+        <div style={{ fontSize: 12, color: "#6B7280", fontWeight: 300 }}>
+          View your balance, payouts and bank details on Stripe.
+        </div>
+      </div>
+      <button
+        className="addr-btn"
+        onClick={openDashboard}
+        disabled={loading}
+        style={{ flexShrink: 0, background: "#1B3A2D" }}
+      >
+        {loading ? "Opening…" : <>View payouts <ExternalLink size={12} /></>}
       </button>
     </div>
   );
@@ -430,7 +503,7 @@ function EditAuctionModal({ auction, onClose, onSaved }) {
               width: 42, height: 42, borderRadius: 12, background: "#E7F5EF",
               display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
             }}>
-              <ShoppingCart size={19} stroke="#1B3A2D" />.
+              <ShoppingCart size={19} stroke="#1B3A2D" />
             </div>
             <div>
               <h3 style={{ fontSize: 17, fontWeight: 500, color: "#111827", lineHeight: 1.2, margin: 0 }}>
@@ -746,22 +819,26 @@ export default function ProfilePage() {
   const [tab, setTab] = useState("owned");   // "owned" | "won"
   const [visible, setVisible] = useState(false);
 
-  const [payoutStatus, setPayoutStatus] = useState({ needsPayout: false, needsMoreInfo: false });
+  const [payoutStatus, setPayoutStatus] = useState({ needsPayout: false, needsMoreInfo: false, payoutsReady: false });
 
   useEffect(() => {
     if (status === "loading") return;
     if (!session) { router.push("/login"); return; }
 
     fetch("/api/user/profile")
-      .then(r => r.json())
+      .then(async r => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || "Failed to load profile.");
+        return d;
+      })
       .then(d => { setData(d); setLoading(false); setTimeout(() => setVisible(true), 60); })
       .catch(() => { setErr("Failed to load profile."); setLoading(false); });
 
     fetch("/api/user/isSeller")
       .then(r => r.json())
-      .then(d => setPayoutStatus({ needsPayout: !!d?.needsPayout, needsMoreInfo: !!d?.needsMoreInfo }))
+      .then(d => setPayoutStatus({ needsPayout: !!d?.needsPayout, needsMoreInfo: !!d?.needsMoreInfo, payoutsReady: !!d?.payoutsReady }))
       .catch(() => { }); // non-critical — silently skip the banners if this fails
-  }, [session, status]);
+  }, [session?.user?.id, status]);
 
   const hasAddress = data?.user?.address &&
     (data.user.address.addressline1 || data.user.address.city);
@@ -951,11 +1028,15 @@ export default function ProfilePage() {
                     <PayoutBanner router={router} />
                   )}
                   {payoutStatus.needsMoreInfo && (
-                    <MoreInfoNeededBanner router={router} />
+                    <MoreInfoNeededBanner
+                      onResolved={() => setPayoutStatus(s => ({ ...s, needsMoreInfo: false }))}
+                    />
                   )}
                 </>
 
               )}
+
+              {payoutStatus.payoutsReady && <PayoutsCard />}
 
               {/* ── Stats ─────────────────────────────────────────────────── */}
               <div className={`stats-row anim ${visible ? "go d2" : ""}`} style={{ marginBottom: 14 }}>

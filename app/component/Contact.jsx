@@ -232,7 +232,7 @@ export default function Contact() {
         }
       `}</style>
 
-      <section className="contact-section">
+      <section id="contact" className="contact-section">
         <div className="contact-section-inner">
           <motion.div
             className="contact-heading"

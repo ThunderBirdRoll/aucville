@@ -6,6 +6,7 @@ import User from "../../../schema/user";
 import { getFedexToken } from "../../../lib/fedex.auth";
 import { getNextBusinessDay, toFedExDateOnly } from "../../../lib/shipDate"
 import { fedexFetch } from "../../../lib/fedexRetry";
+import { isInternalOrOrderParty } from "../../../lib/internalAuth";
 
 
 export async function POST(req) {
@@ -24,6 +25,24 @@ export async function POST(req) {
         // GET ORDER
         const order = await Order.findById(orderId);
         if (!order) return NextResponse.json({ success: false, error: "Order not found" }, { status: 404 });
+
+        // Internal server calls, or the seller retrying their own label.
+        if (!(await isInternalOrOrderParty(req, order, ["senderId"]))) {
+            return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+        }
+
+        // Idempotent: if a label already exists, return it and never create a
+        // second shipment for the same order.
+        if (order.trackingNumber) {
+            return NextResponse.json({
+                success: true,
+                trackingNumber: order.trackingNumber,
+                labelBase64: order.labelBase64,
+                serviceType: null,
+                reused: true,
+            });
+        }
+
         if (order.status !== "paid") {
             return NextResponse.json(
                 { success: false, error: `Cannot ship order with status "${order.status}"` },
@@ -169,6 +188,12 @@ export async function POST(req) {
 
         if (!response.ok) {
             console.log("shipp", JSON.stringify(data, null, 2));
+            // Persist the real reason so Orders can show it instead of a generic message.
+            const firstErr = data?.errors?.[0];
+            const reason = firstErr
+                ? `${firstErr.code ? firstErr.code + ": " : ""}${firstErr.message || ""}`.trim()
+                : "FedEx could not create the shipment";
+            await Order.findByIdAndUpdate(orderId, { lastShipError: reason }).catch(() => {});
             return NextResponse.json(
                 
                 { success: false, error: "FedEx ship failed", details: data },
@@ -226,6 +251,7 @@ export async function POST(req) {
             trackingNumber,
             labelBase64,
             scheduledShipDate: shipDate,
+            lastShipError: null,
         },
             { returnDocument: "after" }
         );
