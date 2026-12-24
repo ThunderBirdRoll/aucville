@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Navbar from "../component/Navbar";
@@ -39,6 +40,7 @@ export default function LoginPage() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -151,6 +153,31 @@ export default function LoginPage() {
             border-color: #1a7a48;
             box-shadow: 0 0 0 4px rgba(26,122,72,0.12);
           }
+
+          .pw-wrap {
+            position: relative;
+            margin-bottom: 10px;
+          }
+          .pw-wrap .input {
+            margin-bottom: 0;
+            padding-right: 42px;
+          }
+          .pw-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border: none;
+            background: transparent;
+            color: rgba(0,0,0,0.45);
+            cursor: pointer;
+            transition: color 0.2s ease;
+          }
+          .pw-toggle:hover { color: #1a7a48; }
 
           .forgot-row {
             display: flex;
@@ -287,13 +314,23 @@ export default function LoginPage() {
             onChange={handleChange}
           />
 
-          <input
-            className="input"
-            name="password"
-            placeholder="Password"
-            type="password"
-            onChange={handleChange}
-          />
+          <div className="pw-wrap">
+            <input
+              className="input"
+              name="password"
+              placeholder="Password"
+              type={showPassword ? "text" : "password"}
+              onChange={handleChange}
+            />
+            <button
+              type="button"
+              className="pw-toggle"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
+          </div>
 
           <div className="forgot-row">
             <span onClick={() => router.push("/forgot-password")}>
