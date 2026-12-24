@@ -2,6 +2,7 @@ import { authOptions } from "../../../auth/[...nextauth]/route";
 import { connectDB } from "../../../../lib/db";
 import Order from "../../../../schema/order";
 import User from "../../../../schema/user";
+import Auction from "../../../../schema/auction";
 
 export async function GET(req, { params }) {
 
@@ -39,5 +40,14 @@ export async function GET(req, { params }) {
         }
     }
 
-    return Response.json({ order, seller });
+    // pickup-only auction? (additive flag — checkout locks the delivery choice)
+    let pickupOnly = false;
+    if (order.auctionId) {
+        const auction = await Auction.findById(order.auctionId)
+            .select("deliveryMethod")
+            .lean();
+        pickupOnly = auction?.deliveryMethod === "pickup";
+    }
+
+    return Response.json({ order, seller, pickupOnly });
 }

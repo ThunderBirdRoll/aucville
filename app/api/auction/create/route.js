@@ -22,8 +22,13 @@ export async function POST(req) {
       category,
       endTime,
       packageDetails,
+      deliveryMethod,
       owner,
     } = body;
+
+    // only "pickup" opts in; anything else stays the default "shipping"
+    const method = deliveryMethod === "pickup" ? "pickup" : "shipping";
+    const isPickup = method === "pickup";
 
 
     console.log("Parsed request body", body);    // validation
@@ -33,7 +38,7 @@ export async function POST(req) {
       startingPrice == null ||
       !category ||
       !endTime ||
-      !packageDetails ||
+      (!isPickup && !packageDetails) ||
       !session?.user?.id
     ) {
       return NextResponse.json(
@@ -45,13 +50,14 @@ export async function POST(req) {
       );
     }
 
-    const { weight, length, width, height } = packageDetails;
+    const { weight, length, width, height } = packageDetails || {};
 
     if (
-      weight == null ||
+      !isPickup &&
+      (weight == null ||
       length == null ||
       width == null ||
-      height == null
+      height == null)
     ) {
       return NextResponse.json(
         {
@@ -74,13 +80,18 @@ export async function POST(req) {
       startingPrice: Number(startingPrice),
       category,
       endTime,
-
-      packageDetails: {
-        weight: Number(weight),
-        length: Number(length),
-        width: Number(width),
-        height: Number(height),
-      },
+      deliveryMethod: method,
+      // local pickup needs no package dimensions
+      ...(isPickup
+        ? {}
+        : {
+            packageDetails: {
+              weight: Number(weight),
+              length: Number(length),
+              width: Number(width),
+              height: Number(height),
+            },
+          }),
     });
 
     return NextResponse.json(

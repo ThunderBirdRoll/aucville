@@ -73,6 +73,9 @@ function AuctionCard({ auction, index }) {
       </div>
 
       <div className="ac-body">
+        {auction.deliveryMethod === "pickup" && (
+          <span className="ac-pickup">📍 Local pickup only</span>
+        )}
         <p className="ac-title">{auction.title}</p>
         <div className="ac-foot">
           <div>
@@ -510,6 +513,12 @@ export default function AuctionsPage() {
         }
 
         .ac-body { padding:14px 16px 16px; }
+        .ac-pickup {
+          display:inline-block; margin-bottom:7px;
+          background:#e8f5ee; border:1px solid #52B788;
+          color:#0f4527; border-radius:20px; padding:3px 9px;
+          font-size:10px; font-weight:600; letter-spacing:0.3px;
+        }
         .ac-title {
           font-size:18px; font-weight:500; color:#111111;
           line-height:1.4; margin-bottom:12px;

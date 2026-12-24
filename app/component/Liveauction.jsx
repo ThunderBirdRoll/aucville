@@ -95,6 +95,9 @@ function AuctionCard({ auction, index }) {
       <div className="lac-body">
         {/* category below image, above title */}
         <span className="lac-cat">{auction.category}</span>
+        {auction.deliveryMethod === "pickup" && (
+          <span className="lac-pickup-badge">📍 Local pickup only</span>
+        )}
 
         <p className="lac-title">{auction.title}</p>
 
@@ -373,6 +376,19 @@ export default function LiveAuctionCards() {
           text-transform: capitalize;
         }
 
+        /* local pickup only — next to the category pill */
+        .lac-pickup-badge {
+          display: inline-block;
+          font-size: 10.5px; font-weight: 600;
+          color: #0f4527;
+          background: #e8f5ee;
+          border: 1px solid #52B788;
+          border-radius: 20px;
+          padding: 2px 9px;
+          letter-spacing: 0.3px;
+          margin: 0 0 8px 6px;
+        }
+
         .lac-title {
           font-size: 15px; font-weight: 600; color: #111827;
           line-height: 1.4; margin: 0 0 14px;
@@ -467,6 +483,7 @@ export default function LiveAuctionCards() {
   .lac-card-from-right { transform: translate(14px, 10px); }
   .lac-body { padding: 10px 11px 12px; }
   .lac-cat { font-size: 9px; padding: 2px 7px; margin-bottom: 6px; }
+  .lac-pickup-badge { font-size: 9px; padding: 2px 7px; margin-left: 4px; margin-bottom: 6px; }
   .lac-title { font-size: 12.5px; margin-bottom: 9px; -webkit-line-clamp: 2; }
   .lac-meta { padding-top: 8px; margin-bottom: 9px; }
   .lac-price-lbl { font-size: 8.5px; }

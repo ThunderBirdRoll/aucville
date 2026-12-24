@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../auth/[...nextauth]/route";
 import Order from "../../../schema/order";
+import Auction from "../../../schema/auction";
 import { connectDB } from "../../../lib/db";
 import { toCents } from "../../../lib/fulfillOrder";
 import { ORDER_DONE_STATUSES } from "../../../lib/orderStatus";
@@ -31,7 +32,7 @@ export async function POST(request) {
     if (typeof orderId !== "string" || !mongoose.isValidObjectId(orderId)) {
       return json({ error: "Valid orderId is required" }, 400);
     }
-    const method = deliveryMethod === "pickup" ? "pickup" : "shipping";
+    let method = deliveryMethod === "pickup" ? "pickup" : "shipping";
 
     await connectDB();
 
@@ -43,6 +44,15 @@ export async function POST(request) {
     }
     if (ORDER_DONE_STATUSES.includes(order.status)) {
       return json({ error: "This order is already paid or closed" }, 409);
+    }
+
+    // Pickup-only auctions: the buyer cannot choose shipping — force pickup
+    // (shipping charge 0, no FedEx rate call).
+    if (method === "shipping" && order.auctionId) {
+      const auction = await Auction.findById(order.auctionId)
+        .select("deliveryMethod")
+        .lean();
+      if (auction?.deliveryMethod === "pickup") method = "pickup";
     }
 
     // 5) Live shipping rate from our own FedEx route (server-side only).

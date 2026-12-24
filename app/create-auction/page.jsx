@@ -187,6 +187,8 @@ export default function CreateAuction() {
         title: "", imageUrl: "", price: "", category: "",
         endTime: "", weight: "", length: "", width: "", height: "",
     });
+    // "shipping" (FedEx, default) | "pickup" (local pickup only)
+    const [deliveryMethod, setDeliveryMethod] = useState("shipping");
     const [endDate, setEndDate] = useState("");
     const [endTimeOfDay, setEndTimeOfDay] = useState("");
     const [imgMode, setImgMode] = useState("upload");
@@ -329,15 +331,18 @@ export default function CreateAuction() {
         if (!form.price || parseFloat(form.price) <= 0) e.price = "Starting price must be greater than 0";
         if (!form.category) e.category = "Select a category";
         if (!form.endTime) e.endTime = "Select an end date and time";
-        const w = parseFloat(form.weight), l = parseFloat(form.length),
-            wi = parseFloat(form.width), h = parseFloat(form.height);
-        if (!form.weight || isNaN(w) || w < 0.1 || w > 50) e.weight = "Weight must be 0.1–50 lbs";
-        if (!form.length || isNaN(l) || l <= 0 || l > 60) e.length = "Length must be 0.1–60 in";
-        if (!form.width || isNaN(wi) || wi <= 0 || wi > 30) e.width = "Width must be 0.1–30 in";
-        if (!form.height || isNaN(h) || h <= 0 || h > 30) e.height = "Height must be 0.1–30 in";
-        if (!e.length && !e.width && !e.height) {
-            const girth = l + 2 * wi + 2 * h;
-            if (girth > 130) e.length = `Girth (L + 2W + 2H = ${girth}″) exceeds 130″`;
+        // package details are only required for FedEx shipping
+        if (deliveryMethod !== "pickup") {
+            const w = parseFloat(form.weight), l = parseFloat(form.length),
+                wi = parseFloat(form.width), h = parseFloat(form.height);
+            if (!form.weight || isNaN(w) || w < 0.1 || w > 50) e.weight = "Weight must be 0.1–50 lbs";
+            if (!form.length || isNaN(l) || l <= 0 || l > 60) e.length = "Length must be 0.1–60 in";
+            if (!form.width || isNaN(wi) || wi <= 0 || wi > 30) e.width = "Width must be 0.1–30 in";
+            if (!form.height || isNaN(h) || h <= 0 || h > 30) e.height = "Height must be 0.1–30 in";
+            if (!e.length && !e.width && !e.height) {
+                const girth = l + 2 * wi + 2 * h;
+                if (girth > 130) e.length = `Girth (L + 2W + 2H = ${girth}″) exceeds 130″`;
+            }
         }
         setErrors(e);
         return Object.keys(e).length === 0;
@@ -354,10 +359,14 @@ export default function CreateAuction() {
                     title: form.title, imageUrl: form.imageUrl,
                     startingPrice: parseFloat(form.price),
                     category: form.category, endTime: form.endTime,
-                    packageDetails: {
-                        weight: parseFloat(form.weight), length: parseFloat(form.length),
-                        width: parseFloat(form.width), height: parseFloat(form.height),
-                    },
+                    deliveryMethod,
+                    // local pickup needs no package dimensions
+                    ...(deliveryMethod === "pickup" ? {} : {
+                        packageDetails: {
+                            weight: parseFloat(form.weight), length: parseFloat(form.length),
+                            width: parseFloat(form.width), height: parseFloat(form.height),
+                        },
+                    }),
                     owner: session?.user?.id || null,   // replace with user ID if available
                 }),
             });
@@ -372,6 +381,7 @@ export default function CreateAuction() {
 
     function reset() {
         setForm({ title: "", imageUrl: "", price: "", category: "", endTime: "", weight: "", length: "", width: "", height: "" });
+        setDeliveryMethod("shipping");
         setPreview(""); setUrlInput(""); setErrors({}); setSubmitErr(""); setSubmitted(false); setEndDate(""); setEndTimeOfDay("");
     }
 
@@ -453,6 +463,14 @@ export default function CreateAuction() {
         .end-datetime-row { display:flex; gap:10px; }
         .end-datetime-row .ca-input { flex:1; }
         .pkg-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+        .ca-delivery-opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .ca-delivery-opt { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; border:1px solid #D1D5DB; border-radius:12px; padding:14px 16px; background:rgba(255,255,255,0.95); cursor:pointer; font-family:inherit; transition:border-color .15s, box-shadow .15s, background .15s; }
+        .ca-delivery-opt:hover { border-color:#52B788; }
+        .ca-delivery-opt.on { border-color:#1a7a48; background:rgba(82,183,136,0.06); box-shadow:0 0 0 2px rgba(26,122,72,0.12); }
+        .ca-delivery-ico { font-size:18px; line-height:1; }
+        .ca-delivery-t { font-size:13.5px; font-weight:500; color:#111827; }
+        .ca-delivery-opt.on .ca-delivery-t { color:#0f4527; }
+        .ca-delivery-s { font-size:11.5px; color:#6B7280; font-weight:300; line-height:1.5; }
         .pkg-hint { font-size:11.5px; color:#374151; font-weight:300; margin-bottom:14px; line-height:1.6; }
         .submit-err { display:flex; align-items:center; gap:8px; background:#FEF2F2; border:0.5px solid #FECACA; border-radius:10px; padding:12px 16px; font-size:13px; color:#B91C1C; font-weight:300; margin-top:12px; }
         .ca-actions { display:flex; gap:10px; margin-top:24px; }
@@ -470,6 +488,7 @@ export default function CreateAuction() {
         @keyframes spin { to { transform:rotate(360deg); } }
         @media (max-width:520px) {
           .pkg-grid { grid-template-columns:repeat(2,1fr); }
+          .ca-delivery-opts { grid-template-columns:1fr; }
           .end-datetime-row { flex-direction:column; }
           .ca-actions { flex-direction:column-reverse; }
           .btn-cancel { text-align:center; }
@@ -569,7 +588,34 @@ export default function CreateAuction() {
                         {form.imageUrl && !uploading && <div className="upload-url-ok"><CheckCircle size={11} />{form.imageUrl}</div>}
                     </div>
 
-                    {/* ── Section 3: Package ── */}
+                    {/* ── Section 3: Delivery method ── */}
+                    <div className="ca-section">
+                        <div className="ca-section-label"><MapPin size={13} stroke="#374151" /> Delivery method</div>
+                        <p className="pkg-hint">Choose how the buyer receives this item. Local pickup is best for big or heavy items.</p>
+                        <div className="ca-delivery-opts">
+                            <button
+                                type="button"
+                                className={`ca-delivery-opt${deliveryMethod === "shipping" ? " on" : ""}`}
+                                onClick={() => setDeliveryMethod("shipping")}
+                            >
+                                <span className="ca-delivery-ico">🚛</span>
+                                <span className="ca-delivery-t">FedEx shipping</span>
+                                <span className="ca-delivery-s">Buyer pays shipping — package details required</span>
+                            </button>
+                            <button
+                                type="button"
+                                className={`ca-delivery-opt${deliveryMethod === "pickup" ? " on" : ""}`}
+                                onClick={() => setDeliveryMethod("pickup")}
+                            >
+                                <span className="ca-delivery-ico">🤝</span>
+                                <span className="ca-delivery-t">Local pickup only</span>
+                                <span className="ca-delivery-s">Buyer collects from you — no package details needed</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* ── Section 4: Package (shipping only) ── */}
+                    {deliveryMethod !== "pickup" && (
                     <div className="ca-section">
                         <div className="ca-section-label"><Package size={13} stroke="#374151" /> Package dimensions</div>
                         <p className="pkg-hint">For accurate shipping. Weight 0.1–50 lbs · Length ≤ 60″ · Width ≤ 30″ · Height ≤ 30″</p>
@@ -588,6 +634,7 @@ export default function CreateAuction() {
                             ))}
                         </div>
                     </div>
+                    )}
 
                     {submitErr && <div className="submit-err"><AlertCircle size={15} />{submitErr}</div>}
 

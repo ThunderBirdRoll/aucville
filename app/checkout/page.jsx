@@ -114,6 +114,7 @@ function CheckoutPageInner() {
   const [shippingLoading, setShippingLoading] = useState(false);
   const [shippingError, setShippingError] = useState(null);
   const [deliveryMethod, setDeliveryMethod] = useState("shipping"); // "shipping" | "pickup"
+  const [pickupOnly, setPickupOnly] = useState(false); // auction is local-pickup only — choice locked
   const [seller, setSeller] = useState(null); // name + phone for local pickup
 
   useEffect(() => {
@@ -121,9 +122,11 @@ function CheckoutPageInner() {
     fetch(`/api/orders/info/${orderId}`)
       .then(async (r) => {  const data = await r.json(); if (!r.ok)   throw new Error(data.error || "Something went wrong");; return data; })
       .then(data => {
+        const forced = data.pickupOnly === true;
         setOrder(data.order);
         setSeller(data.seller || null);
-        setDeliveryMethod(data.order.deliveryMethod === "pickup" ? "pickup" : "shipping");
+        setPickupOnly(forced);
+        setDeliveryMethod(forced || data.order.deliveryMethod === "pickup" ? "pickup" : "shipping");
         setLoading(false);
       })
       .catch(err => { setError(err.message); setLoading(false); });
@@ -344,6 +347,25 @@ function CheckoutPageInner() {
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
                   {/* Delivery method: FedEx shipping OR pickup from the seller */}
+                  {pickupOnly ? (
+                    <div className="co-card">
+                      <div className="co-card-header">
+                        <h2>Delivery method</h2>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a7a48" strokeWidth="2">
+                          <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
+                        </svg>
+                      </div>
+                      <div className="co-card-body">
+                        <div className="co-opts">
+                          <span className="co-opt on" style={{ cursor: "default" }}>
+                            <span className="co-opt-ico">🤝</span>
+                            <span className="co-opt-t">Local pickup only</span>
+                            <span className="co-opt-s">No shipping charge — arrange pickup with the seller</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
                   <div className="co-card">
                     <div className="co-card-header">
                       <h2>Delivery method</h2>
@@ -374,6 +396,7 @@ function CheckoutPageInner() {
                       </div>
                     </div>
                   </div>
+                  )}
 
                   <div className="co-card">
                     <div className="co-card-header">

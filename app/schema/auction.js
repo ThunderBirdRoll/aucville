@@ -52,29 +52,36 @@ const AuctionSchema = new mongoose.Schema(
       required: true,
     },
 
+    // "shipping" (FedEx, default) or "pickup" (local pickup only — no package details needed)
+    deliveryMethod: {
+      type: String,
+      enum: ["shipping", "pickup"],
+      default: "shipping",
+    },
+
     packageDetails: {
       weight: {
         type: Number,
-        required: true,
+        required: function () { return this.deliveryMethod !== "pickup"; },
         min: 0.1,
         max: 50,
       },
 
       length: {
         type: Number,
-        required: true,
+        required: function () { return this.deliveryMethod !== "pickup"; },
         max: 60,
       },
 
       width: {
         type: Number,
-        required: true,
+        required: function () { return this.deliveryMethod !== "pickup"; },
         max: 30,
       },
 
       height: {
         type: Number,
-        required: true,
+        required: function () { return this.deliveryMethod !== "pickup"; },
         max: 30,
       },
     },

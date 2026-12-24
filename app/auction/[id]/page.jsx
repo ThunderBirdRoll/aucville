@@ -195,6 +195,7 @@ export default function AuctionDetailPage() {
         .title-card { background:rgba(255,255,255,0.9); border:0.5px solid #E5E7EB; border-radius:18px; padding:22px; backdrop-filter:blur(6px); }
         .auction-title { font-size:clamp(17px,2.2vw,24px); font-weight:400; color:#111827; line-height:1.35; margin-bottom:8px; letter-spacing:-0.3px; }
         .cat-pill { display:inline-flex; align-items:center; gap:5px; background:rgba(82,183,136,0.08); border:0.5px solid rgba(82,183,136,0.28); border-radius:20px; padding:4px 11px; font-size:11px; color:#2D6A4F; margin-bottom:18px; }
+        .pickup-pill { display:inline-flex; align-items:center; gap:5px; background:#e8f5ee; border:1px solid #52B788; border-radius:20px; padding:4px 11px; font-size:11px; font-weight:600; color:#0f4527; margin:0 0 18px 8px; }
 
         .pb-strip { display:grid; grid-template-columns:1fr 1fr; gap:0; border:0.5px solid #E5E7EB; border-radius:14px; overflow:hidden; margin-bottom:16px; background:#F9FAFB; }
         .pb-cell { padding:16px 18px; }
@@ -342,6 +343,11 @@ export default function AuctionDetailPage() {
                     </svg>
                     {auction.category}
                   </div>
+                  {auction.deliveryMethod === "pickup" && (
+                    <div className="pickup-pill" title="This item is only available for local pickup — no shipping">
+                      📍 Local pickup only
+                    </div>
+                  )}
 
                   <div className="pb-strip">
                     <div className="pb-cell">

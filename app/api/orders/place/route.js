@@ -42,6 +42,8 @@ export async function POST(req) {
     auctionId: auction._id,
     receiverId: buyer._id,
     senderId: sender._id,
+    // pickup-only auctions lock the order to local pickup (no shipping choice)
+    ...(auction.deliveryMethod === "pickup" ? { deliveryMethod: "pickup" } : {}),
     receiverAddress: {
       addressline1: buyer.address?.addressline1 ?? "",
       addressline2: buyer.address?.addressline2 ?? "",
