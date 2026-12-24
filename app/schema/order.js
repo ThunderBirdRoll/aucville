@@ -46,6 +46,22 @@ const orderSchema = new mongoose.Schema({
   paidAt: { type: Date, default: null },
   // last fulfilment failure(s), e.g. "ship: FedEx ship failed | pickup: ..."
   fulfillmentError: { type: String, default: null },
+
+  // ── buyer confirmation / issue reporting ──
+  buyerReceivedAt: { type: Date, default: null },
+  buyerNotifiedAt: { type: Date, default: null },
+  issueStatus: { type: String, enum: [null, "open", "resolved"], default: null },
+  issueReason: { type: String, enum: [null, "not_received", "damaged", "wrong_item", "other"], default: null },
+  issueNote: { type: String, default: null, maxlength: 1000 },
+  issueReportedAt: { type: Date, default: null },
+  adminNote: { type: String, default: null },
+
+  // ── seller payout state ──
+  payoutStatus: { type: String, enum: [null, "processing", "paid", "failed"], default: null },
+  payoutLockedAt: { type: Date, default: null },
+  payoutAttempt: { type: Number, default: 0 },
+  payoutTrigger: { type: String, enum: [null, "buyer", "auto", "admin"], default: null },
+  payoutError: { type: String, default: null },
   status: { type: String, enum: ["pending_payment", "paid", "labelled", "pickup_scheduled", "shipped", "delivered", "cancelled"], default: "pending_payment" },
 }, { timestamps: true });
 

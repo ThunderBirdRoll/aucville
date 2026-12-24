@@ -76,6 +76,82 @@ function OrderCard({ order, role }) {
   const [retrying, setRetrying] = useState(false);
   const auction = order.auctionId;
   const isSender = role === "sender";
+  const isBuyer = !isSender;
+
+  // ── buyer confirmation / issue state ──
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const [busy, setBusy] = useState(null); // "received" | "issue" | null
+  const [issueOpen, setIssueOpen] = useState(order.issueStatus === "open");
+  const [receivedDone, setReceivedDone] = useState(!!order.buyerReceivedAt);
+  const [showIssueForm, setShowIssueForm] = useState(false);
+  const [issueReason, setIssueReason] = useState("not_received");
+  const [issueNote, setIssueNote] = useState("");
+
+  const pickup = order.deliveryMethod === "pickup";
+  const autoPayoutAt = order.pickupScheduledAt
+    ? new Date(new Date(order.pickupScheduledAt).getTime() + 8 * DAY_MS)
+    : null;
+  const refundDeadline = order.paidAt
+    ? new Date(new Date(order.paidAt).getTime() + 6 * DAY_MS)
+    : null;
+  const fmtDay = (d) => (d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
+
+  const canReceive =
+    isBuyer &&
+    !receivedDone &&
+    !issueOpen &&
+    !order.stripeTransferId &&
+    order.payoutStatus !== "processing" &&
+    (pickup ? order.status === "paid" : ["pickup_scheduled", "shipped"].includes(order.status));
+
+  const canReport =
+    isBuyer &&
+    !receivedDone &&
+    !issueOpen &&
+    !order.stripeTransferId &&
+    order.payoutStatus !== "processing" &&
+    ["paid", "labelled", "pickup_scheduled", "shipped"].includes(order.status);
+
+  async function confirmReceived() {
+    if (!window.confirm("This releases payment to the seller and cannot be undone.")) return;
+    setBusy("received");
+    try {
+      const res = await fetch(`/api/orders/${order._id}/received`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Could not confirm receipt.");
+        return;
+      }
+      setReceivedDone(true);
+    } catch {
+      alert("Could not confirm receipt. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function submitIssue(e) {
+    e.preventDefault();
+    setBusy("issue");
+    try {
+      const res = await fetch(`/api/orders/${order._id}/report-issue`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: issueReason, note: issueNote }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Could not report the issue.");
+        return;
+      }
+      setIssueOpen(true);
+      setShowIssueForm(false);
+    } catch {
+      alert("Could not report the issue. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function downloadLabel() {
     try {
@@ -195,6 +271,68 @@ function OrderCard({ order, role }) {
         </div>
         )}
       </div>
+
+      {/* ── Buyer actions: Received / Report issue ── */}
+      {isBuyer && (
+        <div className="buyer-box">
+          {!pickup && ["pickup_scheduled", "shipped"].includes(order.status) && (
+            <p className="buyer-hint">
+              Click <strong>Received</strong> once your item arrives. If it has a problem, report it.
+              If we don&apos;t hear from you within 8 days of pickup being scheduled, the seller is paid automatically.
+              {autoPayoutAt ? ` Auto payout: ${fmtDay(autoPayoutAt)}.` : ""}
+            </p>
+          )}
+
+          {pickup && order.status === "paid" && (
+            <>
+              <p className="buyer-hint">
+                Click <strong>Received</strong> only after you have collected your item.
+              </p>
+              {refundDeadline && (
+                <p className="buyer-hint buyer-hint-warn">
+                  If we do not receive your confirmation or an issue report by {fmtDay(refundDeadline)},
+                  we are not responsible for any refund.
+                </p>
+              )}
+            </>
+          )}
+
+          <div className="buyer-actions">
+            {canReceive && (
+              <button className="buyer-btn primary" onClick={confirmReceived} disabled={busy !== null}>
+                <CheckCircle size={12} /> {busy === "received" ? "Confirming…" : "Received"}
+              </button>
+            )}
+            {canReport && (
+              <button className="buyer-btn" onClick={() => setShowIssueForm((v) => !v)} disabled={busy !== null}>
+                <AlertCircle size={12} /> Report issue
+              </button>
+            )}
+            {issueOpen && <span className="under-review"><Clock size={11} /> Under review</span>}
+            {receivedDone && <span className="under-review"><CheckCircle size={11} /> Receipt confirmed</span>}
+          </div>
+
+          {showIssueForm && (
+            <form className="issue-form" onSubmit={submitIssue}>
+              <select value={issueReason} onChange={(e) => setIssueReason(e.target.value)}>
+                <option value="not_received">Not received</option>
+                <option value="damaged">Damaged</option>
+                <option value="wrong_item">Wrong item</option>
+                <option value="other">Other</option>
+              </select>
+              <textarea
+                maxLength={1000}
+                placeholder="What happened? (optional)"
+                value={issueNote}
+                onChange={(e) => setIssueNote(e.target.value)}
+              />
+              <button type="submit" className="buyer-btn primary" disabled={busy !== null}>
+                {busy === "issue" ? "Sending…" : "Submit issue"}
+              </button>
+            </form>
+          )}
+        </div>
+      )}
 
       {/* ── Buyer notice ── */}
       {isSender && order.deliveryMethod !== "pickup" && order.status === "paid" && !order.hasLabel && (
@@ -328,6 +466,19 @@ export default function OrdersPage() {
         .addr-text{font-size:13px;color:#374151;font-weight:300;line-height:1.7}
         .pickup-phone{font-size:12.5px;color:#1a7a48;font-weight:600;margin-top:8px}
         .support-link{color:#1a7a48;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+        .buyer-box{padding:14px 20px 18px;border-top:1px solid #F3F4F6;display:flex;flex-direction:column;gap:10px}
+        .buyer-hint{font-size:12.5px;color:#4B5563;line-height:1.6;margin:0}
+        .buyer-hint-warn{color:#92400e;background:#fff7e6;border-left:3px solid #f59e0b;border-radius:6px;padding:9px 12px}
+        .buyer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+        .buyer-btn{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid rgba(27,58,45,0.25);background:#fff;color:#1B3A2D;transition:background .15s,color .15s}
+        .buyer-btn:hover:not(:disabled){background:#F3F4F6}
+        .buyer-btn.primary{background:#1a7a48;border-color:#1a7a48;color:#fff}
+        .buyer-btn.primary:hover:not(:disabled){background:#0f4527}
+        .buyer-btn:disabled{opacity:.55;cursor:not-allowed}
+        .under-review{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#B45309;font-weight:600}
+        .issue-form{display:flex;flex-direction:column;gap:8px;max-width:420px}
+        .issue-form select,.issue-form textarea{font-family:inherit;font-size:13px;border:1px solid #D1D5DB;border-radius:8px;padding:9px 11px;color:#111827;background:#fff}
+        .issue-form textarea{min-height:70px;resize:vertical}
         .addr-empty{font-size:12.5px;color:#9CA3AF;font-weight:300;font-style:italic}
 
         .order-locked{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9CA3AF;font-weight:300;padding-top:14px}

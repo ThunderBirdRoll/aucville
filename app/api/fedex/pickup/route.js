@@ -7,6 +7,7 @@ import { fedexFetch } from "../../../lib/fedexRetry";
 import { isInternalRequest } from "../../../lib/internalAuth";
 import { toFedExReadyTimestamp } from "../../../lib/shipDate";
 import { sendEmail } from "../../../lib/sendEmail"
+import { sendBuyerNotice } from "../../../lib/buyerNotice";
 
 export async function POST(req) {
     if (!isInternalRequest(req)) {
@@ -125,6 +126,13 @@ export async function POST(req) {
             pickupScheduledAt: new Date(),
             pickupReadyAt: readyTime,
         });
+
+        // Buyer notice (email): sent at most once, never affects the pickup.
+        try {
+            await sendBuyerNotice(orderId);
+        } catch (noticeErr) {
+            console.error("[pickup] buyer notice failed:", noticeErr.message);
+        }
 
         // ── SEND EMAIL TO SENDER ─────────────────────────────────────────────
         // Don't let an email failure break the pickup response — log & continue.

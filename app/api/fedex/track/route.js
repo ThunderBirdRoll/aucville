@@ -2,135 +2,63 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "../../../lib/db";
 import Order from "../../../schema/order";
-import { getFedexToken } from "../../../lib/fedex.auth";
-import { sendEmail } from "../../../lib/sendEmail";
-import Stripe from "stripe";
+import { autoEligibility, calcPayout, releasePayout } from "../../../lib/payout";
+import { sendMissedBuyerNotices } from "../../../lib/buyerNotice";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-
-const PLATFORM_FEE_PERCENT = 7; // platform keeps 7%
-const MIN_DAYS = 12;
-
-async function payoutPickupScheduledOrders() {
-    await connectDB();
-
-    const now = Date.now();
-
-    // Pay every pickup_scheduled order that is at least MIN_DAYS old.
-    // (No upper bound — an order older than the window must still get paid,
-    // otherwise a missed cron run would lock it out forever.)
-    const payoutCutoff = new Date(now - MIN_DAYS * 24 * 60 * 60 * 1000);
-
-    const orders = await Order.find({
-        status: "pickup_scheduled",
-        createdAt: { $lte: payoutCutoff },
-        stripeTransferId: null,
-    }).populate("senderId");
-
-    const results = [];
-
-    for (const order of orders) {
-        try {
-            const seller = order.senderId;
-
-            if (!seller || !seller.stripeAccountId || !seller.stripeOnboardingDone) {
-                console.warn(`Skipping order ${order._id}: seller not ready for payouts`);
-                results.push({ orderId: order._id, status: "skipped_no_seller_account" });
-                continue;
-            }
-
-            if (!order.amount || order.amount <= 0) {
-                console.warn(`Skipping order ${order._id}: invalid amount`);
-                results.push({ orderId: order._id, status: "skipped_invalid_amount" });
-                continue;
-            }
-
-            // 2. compute seller payout: amount minus 7% platform fee
-            // Work in integer cents and floor (round down) so we never round up
-            // in the seller's favor and never hit floating-point rounding errors.
-            const orderAmountCents = Math.floor(order.amount * 100);
-            const sellerShareCents = Math.floor(
-                orderAmountCents * (1 - PLATFORM_FEE_PERCENT / 100)
-            );
-            const sellerShare = sellerShareCents / 100; // dollars, floored to the cent
-
-            // 3. create the transfer to seller's connected account
-            const transfer = await stripe.transfers.create({
-                amount: sellerShareCents,
-                currency: "usd",
-                destination: seller.stripeAccountId,
-                transfer_group: order._id.toString(),
-                metadata: {
-                    orderId: order._id.toString(),
-                    sellerId: seller._id.toString(),
-                    sellerName: seller.username || seller.email || "Unknown",
-                },
-            },
-                {
-                    idempotencyKey: `payout_${order._id.toString()}`,
-                });
-
-            // 4. update order: mark delivered + paid, store transfer id for reference
-            order.status = "delivered";
-            order.sellerPaidAt = new Date();
-            order.stripeTransferId = transfer.id;
-            order.sellerPayoutAmount = sellerShare;
-            await order.save();
-
-            results.push({ orderId: order._id, status: "paid", transferId: transfer.id });
-
-            try {
-                await sendEmail({
-                    to: process.env.EMAIL_USER,
-                    subject: `💰 Seller Payout Completed - Order #${order._id}`,
-                    html: `
-      <h2>Seller Payout Successful ✅</h2>
-
-      <p><strong>Order ID:</strong> ${order._id}</p>
-      <p><strong>Seller:</strong> ${seller.username || seller.email}</p>
-      <p><strong>Seller Email:</strong> ${seller.email}</p>
-
-      <hr>
-
-      <p><strong>Order Amount:</strong> $${order.amount.toFixed(2)}</p>
-      <p><strong>Platform Fee:</strong> ${PLATFORM_FEE_PERCENT}%</p>
-      <p><strong>Seller Received:</strong> $${sellerShare.toFixed(2)}</p>
-
-      <hr>
-
-      <p><strong>Stripe Transfer ID:</strong> ${transfer.id}</p>
-      <p><strong>Paid At:</strong> ${new Date().toLocaleString()}</p>
-
-      <p style="color:green">
-        This payout was processed successfully by the scheduled cron job.
-      </p>
-    `,
-                });
-            } catch (emailErr) {
-                console.error("Failed to send payout email:", emailErr);
-            }
-
-
-        } catch (err) {
-            console.error(`Failed to pay out order ${order._id}:`, err.message);
-            results.push({ orderId: order._id, status: "failed", error: err.message });
-        }
+// Daily cron: auto payout after 8 days + catching up on missed buyer notices.
+// Call with ?dryRun=1 to list what would be paid WITHOUT paying or emailing.
+export async function GET(request) {
+    const secret = process.env.CRON_SECRET;
+    const auth = request.headers.get("authorization") || "";
+    if (!secret || auth !== `Bearer ${secret}`) {
+        return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
-    return results;
-}
-
-export async function GET(request) {
     try {
-        const results = await payoutPickupScheduledOrders();
-        return NextResponse.json({ success: true, results });
+        const dryRun = new URL(request.url).searchParams.get("dryRun") === "1";
+
+        await connectDB();
+
+        const eligible = await Order.find({
+            ...autoEligibility(),
+            stripeTransferId: null,
+            issueStatus: { $ne: "open" },
+        })
+            .select("_id amount deliveryMethod status paidAt pickupScheduledAt")
+            .lean();
+
+        if (dryRun) {
+            return NextResponse.json({
+                success: true,
+                dryRun: true,
+                count: eligible.length,
+                orders: eligible.map((o) => ({
+                    orderId: o._id.toString(),
+                    deliveryMethod: o.deliveryMethod || "shipping",
+                    status: o.status,
+                    amount: o.amount,
+                    ...calcPayout(o),
+                })),
+            });
+        }
+
+        // Catch up on buyer notices first (the hooks handle the normal path).
+        const notices = await sendMissedBuyerNotices();
+
+        const results = [];
+        for (const o of eligible) {
+            results.push({
+                orderId: o._id.toString(),
+                ...(await releasePayout(o._id.toString(), { trigger: "auto" })),
+            });
+        }
+
+        return NextResponse.json({ success: true, results, notices });
     } catch (err) {
-        console.error("payoutPickupScheduledOrders failed:", err);
+        console.error("payout cron failed:", err);
         return NextResponse.json({ success: false, error: err.message }, { status: 500 });
     }
 }
-
-
 
 
 //    fedex track later implement

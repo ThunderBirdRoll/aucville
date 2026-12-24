@@ -3,6 +3,7 @@ import User from "../schema/user";
 import Auction from "../schema/auction";
 import { sendEmail } from "./sendEmail";
 import { ORDER_DONE_STATUSES } from "./orderStatus";
+import { sendBuyerNotice } from "./buyerNotice";
 
 /**
  * Shared fulfilment logic for a paid order.
@@ -233,6 +234,15 @@ export async function fulfillOrder({ orderId, payment }) {
   if (sellerRes.status === "rejected") {
     failures.push("seller email");
     console.error("[fulfillOrder] seller email failed:", sellerRes.reason?.message);
+  }
+
+  // Pickup buyer notice (email) — at most once, never affects fulfilment.
+  if (isPickup) {
+    try {
+      await sendBuyerNotice(claimed._id);
+    } catch (noticeErr) {
+      console.error("[fulfillOrder] buyer notice failed:", noticeErr.message);
+    }
   }
 
   // 6) FedEx pickup (only when a label exists).

@@ -21,6 +21,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 Besides the usual Next.js / database / Stripe / FedEx / email variables, this app needs:
 
 - `INTERNAL_API_KEY` — shared secret for internal server-to-server calls. `/api/fedex/ship` and `/api/fedex/pickup` reject any request that doesn't send it in the `x-internal-key` header, so they can't be triggered from the browser.
+- `ADMIN_EMAIL` / `ADMIN_PASSWORD_HASH` — the single superadmin login (bcrypt hash only). Create it once with `node scripts/create-admin.js`.
+- `CRON_SECRET` — `/api/fedex/track` (daily cron: auto payouts + buyer notices) only runs with `Authorization: Bearer <CRON_SECRET>`. Use `?dryRun=1` to preview what would be paid.
 - `NEXT_PUBLIC_BASE_URL` — public origin of the app; internal calls and Stripe redirects are built from it.
 - `STRIPE_WEBHOOK_SECRET` — used by `/api/webhooks/stripe` to verify Stripe events.
 
