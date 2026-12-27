@@ -139,9 +139,6 @@ export default function AuctionDetailPage() {
         .dp-bg-g { position:absolute; top:-10%; right:-8%; width:55%; height:120%;
           background:radial-gradient(ellipse at 80% 50%, rgba(82,183,136,0.13) 0%, rgba(216,240,230,0.09) 40%, rgba(242,250,246,0.05) 65%, transparent 82%); }
 
-        @keyframes barShimmer { 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
-        .accent-bar { height:3px; background:linear-gradient(90deg,#1B3A2D 0%,#52B788 55%,#a7f3d0 100%); background-size:200% 100%; animation:barShimmer 5s ease infinite; position:relative; z-index:2; }
-
         @keyframes slideUp { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
         .anim { opacity:0; }
         .anim.go { animation:slideUp .5s cubic-bezier(.22,.68,0,1.15) forwards; }
@@ -254,13 +251,12 @@ export default function AuctionDetailPage() {
 
         @media (max-width:860px) { .dp-layout { grid-template-columns:1fr; } .dp-right { position:static; } }
         @media (max-width:480px) { .detail-grid { grid-template-columns:1fr; } .cd-unit { min-width:36px; padding:4px 7px; } .cd-num { font-size:16px; } }
-        @media (prefers-reduced-motion:reduce) { .anim { opacity:1; animation:none !important; } .accent-bar,.live-dot { animation:none; } }
+        @media (prefers-reduced-motion:reduce) { .anim { opacity:1; animation:none !important; } .live-dot { animation:none; } }
       `}</style>
 
       <div className="dp">
         <Navbar />
         <div className="dp-bg"><div className="dp-bg-g" /></div>
-        <div className="accent-bar" />
 
         <div className="dp-wrap">
           <nav className="bc">

@@ -890,9 +890,6 @@ export default function ProfilePage() {
         .pf-bg-blob{position:absolute;top:-10%;right:-8%;width:55%;height:120%;
           background:radial-gradient(ellipse at 80% 50%,rgba(82,183,136,0.14) 0%,rgba(216,240,230,0.09) 40%,rgba(242,250,246,0.05) 65%,transparent 82%)}
 
-        @keyframes barShimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-        .accent-bar{height:3px;background:linear-gradient(90deg,#1B3A2D 0%,#52B788 55%,#a7f3d0 100%);background-size:200% 100%;animation:barShimmer 5s ease infinite;position:relative;z-index:2}
-
         @keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
         .anim{opacity:0}
         .anim.go{animation:slideUp .48s cubic-bezier(.22,.68,0,1.15) forwards}
@@ -991,14 +988,12 @@ export default function ProfilePage() {
         }
         @media(prefers-reduced-motion:reduce){
           .anim{opacity:1;animation:none!important}
-          .accent-bar{animation:none}
         }
       `}</style>
 
       <div className="pf-page">
         <Navbar />
         <div className="pf-bg"><div className="pf-bg-blob" /></div>
-        <div className="accent-bar" />
 
         <div className="pf-wrap">
           <div className="pf-eyebrow">Account</div>

@@ -358,18 +358,7 @@ export default function AuctionsPage() {
             rgba(82,183,136,0.13) 0%, rgba(216,240,230,0.09) 40%,
             rgba(242,250,246,0.05) 65%, transparent 82%);
         }
-
-        @keyframes barShimmer {
-          0%,100% { background-position:0% 50%; }
-          50%      { background-position:100% 50%; }
-        }
-        .accent-bar {
-          height:3px;
-          background:linear-gradient(90deg,#1B3A2D 0%,#52B788 55%,#a7f3d0 100%);
-          background-size:200% 100%;
-          animation:barShimmer 5s ease infinite;
-          position:relative; z-index:2;
-        }
+        
 
         @keyframes slideUp {
           from { opacity:0; transform:translateY(16px); }
@@ -604,14 +593,13 @@ export default function AuctionsPage() {
 
         @media (prefers-reduced-motion:reduce) {
           .anim,.ac { opacity:1; animation:none !important; }
-          .accent-bar,.ac-dot { animation:none; }
+          .ac-dot { animation:none; }
         }
       `}</style>
 
       <div className="ap">
         <Navbar />
         <div className="ap-bg"><div className="ap-bg-g" /></div>
-        <div className="accent-bar" />
         <Suspense
           fallback={
             <div className="ap-wrap">

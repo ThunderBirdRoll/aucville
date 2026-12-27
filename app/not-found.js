@@ -14,7 +14,6 @@ export default function NotFound() {
         body{background:#fff}
 
         .nf-page{min-height:100vh;background:#fff;font-family:'DM Sans','Helvetica Neue',sans-serif;font-weight:300;display:flex;flex-direction:column}
-        .accent-bar{height:3px;background:linear-gradient(90deg,#1B3A2D 0%,#52B788 55%,#a7f3d0 100%)}
 
         .nf-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px}
         .nf-icon{width:64px;height:64px;border-radius:30px;background:rgba(82,183,136,0.08);border:0.5px solid rgba(82,183,136,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
@@ -27,7 +26,6 @@ export default function NotFound() {
 
       <div className="nf-page">
         <Navbar />
-        <div className="accent-bar" />
 
         <div className="nf-wrap">
           <div className="nf-icon">
