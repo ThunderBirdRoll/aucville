@@ -104,7 +104,7 @@ export async function releasePayout(orderId, { trigger, overrideIssue = false })
       $and: conditions,
     },
     { $set: { payoutStatus: "processing", payoutLockedAt: new Date(), payoutTrigger: trigger } },
-    { new: true }
+    { returnDocument: "after" }
   ).populate("senderId");
 
   if (!order) return { ok: false, reason: "not_eligible_or_in_progress" };
@@ -130,7 +130,13 @@ export async function releasePayout(orderId, { trigger, overrideIssue = false })
       });
       const charge = pi.latest_charge;
       if (pi.status !== "succeeded" || !charge || charge.amount_refunded > 0 || charge.disputed) {
-        throw new Error("Buyer payment is not clean (unpaid, refunded or disputed)");
+        // Say exactly WHY the payment is not clean so the admin can act on it.
+        const why =
+          pi.status !== "succeeded" ? `payment status is ${pi.status}`
+          : !charge ? "no charge found on the payment"
+          : charge.amount_refunded > 0 ? "payment was refunded"
+          : "payment is disputed";
+        throw new Error(`Buyer payment is not clean (${why})`);
       }
 
       transfer = await stripe.transfers.create(
