@@ -230,7 +230,7 @@ function OrderCard({ order, role }) {
           )}
           {order.status === "paid" && order.deliveryMethod === "pickup" && (
             <span style={{ color: "#111827" }}>
-              {isSender ? "Buyer will collect from your address" : "Contact seller for pickup"}
+              {isSender ? "Buyer will collect from your address" : "Seller contact shared below"}
             </span>
           )}
         </div>
@@ -258,9 +258,6 @@ function OrderCard({ order, role }) {
               : (order.deliveryMethod === "pickup" ? "Pickup from (seller)" : "Ship from (seller)")}
           </div>
           <AddressBlock address={order.senderAddress} />
-          {order.deliveryMethod === "pickup" && !isSender && order.sellerContact && (
-            <div className="pickup-phone">📞 Seller: {order.sellerContact}</div>
-          )}
         </div>
         {order.deliveryMethod !== "pickup" && (
         <div className="addr-col">
@@ -271,6 +268,29 @@ function OrderCard({ order, role }) {
         </div>
         )}
       </div>
+
+      {/* ── Contact details shared only after payment is confirmed ── */}
+      {order.counterpart && (
+        <div className="contact-box">
+          <div className="addr-col-hdr">
+            <Mail size={12} />
+            {isSender ? "Buyer contact (shared after payment)" : "Seller contact (shared after payment)"}
+          </div>
+          <div className="contact-name">{order.counterpart.name || (isSender ? "Buyer" : "Seller")}</div>
+          {order.counterpart.contact && (
+            <div className="contact-line">📞 {order.counterpart.contact}</div>
+          )}
+          {order.counterpart.email && (
+            <div className="contact-line">✉️ {order.counterpart.email}</div>
+          )}
+          {order.counterpart.address &&
+            (order.counterpart.address.addressline1 || order.counterpart.address.city) && (
+              <div className="contact-address">
+                <AddressBlock address={order.counterpart.address} />
+              </div>
+            )}
+        </div>
+      )}
 
       {/* ── Buyer actions: Received / Report issue ── */}
       {isBuyer && (
@@ -407,9 +427,6 @@ export default function OrdersPage() {
         .ord-bg-blob{position:absolute;top:-10%;right:-8%;width:55%;height:120%;
           background:radial-gradient(ellipse at 80% 50%,rgba(82,183,136,0.14) 0%,rgba(216,240,230,0.09) 40%,rgba(242,250,246,0.05) 65%,transparent 82%)}
 
-        @keyframes barShimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-        .accent-bar{height:3px;background:linear-gradient(90deg,#1B3A2D 0%,#52B788 55%,#a7f3d0 100%);background-size:200% 100%;animation:barShimmer 5s ease infinite;position:relative;z-index:2}
-
         @keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
         .anim{opacity:0}
         .anim.go{animation:slideUp .48s cubic-bezier(.22,.68,0,1.15) forwards}
@@ -464,7 +481,10 @@ export default function OrdersPage() {
         .order-body{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 0;border-top:0.5px solid #F3F4F6}
         .addr-col-hdr{font-size:10.5px;font-weight:500;color:#374151;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
         .addr-text{font-size:13px;color:#374151;font-weight:300;line-height:1.7}
-        .pickup-phone{font-size:12.5px;color:#1a7a48;font-weight:600;margin-top:8px}
+        .contact-box{background:#f4faf7;border:1px solid rgba(82,183,136,0.35);border-radius:12px;padding:14px 16px;margin:2px 0 16px}
+        .contact-name{font-size:13.5px;color:#1B3A2D;font-weight:600;margin-bottom:4px}
+        .contact-line{font-size:12.5px;color:#374151;font-weight:400;line-height:1.7}
+        .contact-address{margin-top:6px}
         .support-link{color:#1a7a48;font-weight:600;text-decoration:underline;text-underline-offset:2px}
         .buyer-box{padding:14px 20px 18px;border-top:1px solid #F3F4F6;display:flex;flex-direction:column;gap:10px}
         .buyer-hint{font-size:12.5px;color:#4B5563;line-height:1.6;margin:0}
@@ -497,14 +517,12 @@ export default function OrdersPage() {
         }
         @media(prefers-reduced-motion:reduce){
           .anim{opacity:1;animation:none!important}
-          .accent-bar{animation:none}
         }
       `}</style>
 
       <div className="ord-page">
         <Navbar />
         <div className="ord-bg"><div className="ord-bg-blob" /></div>
-        <div className="accent-bar" />
 
         <div className="ord-wrap">
           <div className="ord-eyebrow">Account</div>

@@ -26,7 +26,8 @@ export const authOptions = {
       async authorize(credentials) {
         await connectDB();
 
-        const user = await User.findOne({ email: credentials.email });
+        const email = typeof credentials?.email === "string" ? credentials.email.trim().toLowerCase() : "";
+        const user = await User.findOne({ email });
 
         if (!user) throw new Error("User not found");
 
@@ -36,6 +37,11 @@ export const authOptions = {
         );
 
         if (!isValid) throw new Error("Invalid password");
+
+        // Block unverified credential signups. Legacy accounts (no verification token) are allowed.
+        if (!user.emailVerified && user.verificationToken) {
+          throw new Error("Please verify your email before logging in. Check your inbox for the verification link.");
+        }
 
         return user;
       },
@@ -51,15 +57,23 @@ export const authOptions = {
       if (account.provider === "google") {
         await connectDB();
 
-        const existingUser = await User.findOne({ email: user.email });
+        const email = typeof user.email === "string" ? user.email.toLowerCase() : user.email;
+        const existingUser = await User.findOne({ email });
 
         if (!existingUser) {
           await User.create({
             username: user.name,
-            email: user.email,
+            email,
             address: null,
             password: "google_oauth",
+            emailVerified: new Date(),
           });
+        } else if (!existingUser.emailVerified) {
+          // Google has verified this email; mark the account verified.
+          existingUser.emailVerified = new Date();
+          existingUser.verificationToken = null;
+          existingUser.verificationTokenExpiry = null;
+          await existingUser.save();
         }
       }
 

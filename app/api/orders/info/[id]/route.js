@@ -1,7 +1,6 @@
 import { authOptions } from "../../../auth/[...nextauth]/route";
 import { connectDB } from "../../../../lib/db";
 import Order from "../../../../schema/order";
-import User from "../../../../schema/user";
 import Auction from "../../../../schema/auction";
 
 export async function GET(req, { params }) {
@@ -24,21 +23,9 @@ export async function GET(req, { params }) {
         );
     }
 
-    console.log("Fetched order:", order);
-
-    // seller contact — used for local pickup (address + phone)
-    let seller = null;
-    if (order.senderId) {
-        const s = await User.findById(order.senderId)
-            .select("name username contact email")
-            .lean();
-        if (s) {
-            seller = {
-                name: s.name || s.username || "Seller",
-                contact: s.contact || null,
-            };
-        }
-    }
+    // Never expose the seller's address or contact details at checkout.
+    // Both sides' contact details are shared on the Orders page once payment is confirmed.
+    const { senderAddress, ...safeOrder } = order;
 
     // pickup-only auction? (additive flag — checkout locks the delivery choice)
     let pickupOnly = false;
@@ -49,5 +36,5 @@ export async function GET(req, { params }) {
         pickupOnly = auction?.deliveryMethod === "pickup";
     }
 
-    return Response.json({ order, seller, pickupOnly });
+    return Response.json({ order: safeOrder, pickupOnly });
 }

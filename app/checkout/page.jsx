@@ -115,7 +115,6 @@ function CheckoutPageInner() {
   const [shippingError, setShippingError] = useState(null);
   const [deliveryMethod, setDeliveryMethod] = useState("shipping"); // "shipping" | "pickup"
   const [pickupOnly, setPickupOnly] = useState(false); // auction is local-pickup only — choice locked
-  const [seller, setSeller] = useState(null); // name + phone for local pickup
 
   useEffect(() => {
     if (!orderId) { setError("No order ID provided."); setLoading(false); return; }
@@ -124,7 +123,6 @@ function CheckoutPageInner() {
       .then(data => {
         const forced = data.pickupOnly === true;
         setOrder(data.order);
-        setSeller(data.seller || null);
         setPickupOnly(forced);
         setDeliveryMethod(forced || data.order.deliveryMethod === "pickup" ? "pickup" : "shipping");
         setLoading(false);
@@ -184,18 +182,6 @@ function CheckoutPageInner() {
           color: #0a1f14;
           position: relative;
           overflow-x: hidden;
-        }
-
-        .accent-bar {
-          height: 3px;
-          background: linear-gradient(90deg, #0f4527 0%, #1a7a48 50%, #52B788 100%);
-          background-size: 200% 100%;
-          animation: barShimmer 5s ease infinite;
-          position: relative; z-index: 2;
-        }
-        @keyframes barShimmer {
-          0%,100% { background-position: 0% 50%; }
-          50%      { background-position: 100% 50%; }
         }
 
         .co-wrap {
@@ -314,7 +300,6 @@ function CheckoutPageInner() {
 
       <div className="co-root">
         <Navbar/>
-        <div className="accent-bar" />
         <div className="co-wrap">
 
           <button className="co-back" onClick={() => router.back()}>
@@ -360,7 +345,7 @@ function CheckoutPageInner() {
                           <span className="co-opt on" style={{ cursor: "default" }}>
                             <span className="co-opt-ico">🤝</span>
                             <span className="co-opt-t">Local pickup only</span>
-                            <span className="co-opt-s">No shipping charge — arrange pickup with the seller</span>
+                            <span className="co-opt-s">No shipping charge — pickup details shared after payment</span>
                           </span>
                         </div>
                       </div>
@@ -391,7 +376,7 @@ function CheckoutPageInner() {
                         >
                           <span className="co-opt-ico">🤝</span>
                           <span className="co-opt-t">Pick up from seller</span>
-                          <span className="co-opt-s">Free — seller address &amp; phone shown</span>
+                          <span className="co-opt-s">Free — contact details shared after payment</span>
                         </button>
                       </div>
                     </div>
@@ -451,41 +436,15 @@ function CheckoutPageInner() {
                   {deliveryMethod === "pickup" && (
                     <div className="co-card">
                       <div className="co-card-header">
-                        <h2>Pickup from seller</h2>
+                        <h2>Local pickup</h2>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a7a48" strokeWidth="2">
                           <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
                         </svg>
                       </div>
                       <div className="co-card-body">
-                        <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-                          <div style={{
-                            width: 34, height: 34, borderRadius: 9, flexShrink: 0,
-                            display: "flex", alignItems: "center", justifyContent: "center",
-                            background: "rgba(26,122,72,0.08)", fontSize: 15
-                          }}>📍</div>
-                          <div>
-                            <div style={{ fontSize: 14, fontWeight: 600, color: "#0a1f14" }}>
-                              {seller?.name || "Seller"}
-                            </div>
-                            <div style={{ fontSize: 13, color: "#3d5246", lineHeight: 1.7, marginTop: 2 }}>
-                              {[order.senderAddress?.addressline1, order.senderAddress?.addressline2]
-                                .filter(Boolean).join(", ")}
-                              {order.senderAddress?.city ? (
-                                <>, {order.senderAddress.city}{order.senderAddress.state ? `, ${order.senderAddress.state}` : ""} {order.senderAddress.zip || ""}</>
-                              ) : null}
-                              {!order.senderAddress?.addressline1 && "Address shared with the seller's contact"}
-                            </div>
-                            {seller?.contact && (
-                              <div style={{ fontSize: 13.5, color: "#1a7a48", fontWeight: 700, marginTop: 7 }}>
-                                📞 {seller.contact}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <hr className="co-divider" />
-                        <p style={{ fontSize: 12, color: "#6b8a78", lineHeight: 1.65, margin: 0 }}>
-                          No shipping fee — meet the seller at their address to collect your item.
-                          Contact them to arrange a convenient pickup time.
+                        <p style={{ fontSize: 12.5, color: "#4d7060", lineHeight: 1.65, margin: 0 }}>
+                          No shipping fee. The seller&apos;s contact details and pickup location will be
+                          shared on your <strong>Orders</strong> page once your payment is confirmed.
                         </p>
                       </div>
                     </div>
@@ -493,15 +452,14 @@ function CheckoutPageInner() {
 
                   <div className="co-card">
                     <div className="co-card-header">
-                      <h2>Addresses</h2>
+                      <h2>{deliveryMethod === "shipping" ? "Shipping address" : "Your address"}</h2>
                     </div>
                     <div className="co-card-body">
                       <div className="co-addr-grid">
-                        {deliveryMethod === "shipping" ? (
-                          <AddressBlock label="Ship to" address={order.receiverAddress} />
-                        ) : (
-                          <AddressBlock label="Pickup from" address={order.senderAddress} />
-                        )}
+                        <AddressBlock
+                          label={deliveryMethod === "shipping" ? "Ship to" : "Address on file"}
+                          address={order.receiverAddress}
+                        />
                       </div>
                     </div>
                   </div>

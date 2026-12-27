@@ -54,6 +54,7 @@ export default function SignupPage() {
 
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -81,16 +82,12 @@ export default function SignupPage() {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
-      if (!res.ok) throw new Error(data.message);
+      if (!res.ok) throw new Error(data.message || "Could not create account");
 
-      // auto login after signup
-      await signIn("credentials", {
-        email: form.email,
-        password: form.password,
-        callbackUrl: "/",
-      });
+      // Email verification required — no auto login.
+      setSent(true);
 
     } catch (err) {
       alert(err.message);
@@ -290,6 +287,18 @@ export default function SignupPage() {
   font-weight: 700;
   cursor: pointer;
 }
+
+.success-box {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 6px 0 4px;
+  word-break: break-word;
+}
       `}</style>
 
 
@@ -297,6 +306,25 @@ export default function SignupPage() {
       <div className="bg-glow" />
       
 <div className="h-5"></div>
+      {sent ? (
+        <div className="card">
+          <div className="title">Check your email</div>
+          <div className="subtitle">We sent a verification link to activate your account.</div>
+          <div className="success-box">
+            <strong>{form.email}</strong>
+            <div style={{ marginTop: 8 }}>
+              Open the link in that email to verify your account. The link expires in 1 hour.
+            </div>
+          </div>
+          <button className="btn" type="button" onClick={() => router.push("/login")}>
+            Go to Login
+          </button>
+          <div className="footer">
+            Didn't get it?{" "}
+            <span onClick={() => setSent(false)}>Try again</span>
+          </div>
+        </div>
+      ) : (
       <form className="card" onSubmit={handleSignup}>
         <div className="title">Create Account</div>
         <div className="subtitle">Join live auctions and start bidding</div>
@@ -306,6 +334,7 @@ export default function SignupPage() {
           name="name"
           placeholder="Full Name"
           onChange={handleChange}
+          required
         />
 
         <input
@@ -314,6 +343,7 @@ export default function SignupPage() {
           placeholder="Email Address"
           type="email"
           onChange={handleChange}
+          required
         />
 
         <input
@@ -322,6 +352,8 @@ export default function SignupPage() {
           placeholder="Password"
           type="password"
           onChange={handleChange}
+          minLength={8}
+          required
         />
 
         <div className="policy-row">
@@ -357,6 +389,7 @@ export default function SignupPage() {
           <span onClick={() => router.push("/login")}>Login</span>
         </div>
       </form>
+      )}
     <br></br>
     </div>
       <Footer/>

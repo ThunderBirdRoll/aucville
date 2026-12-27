@@ -13,7 +13,8 @@ const SECTIONS = [
     title: "Eligibility & your account",
     points: [
       "You must be 18 or older to bid, sell, or hold an account.",
-      "Sellers connect a Stripe account at signup to receive payouts for completed sales.",
+      "Email signup requires a valid email address — you’ll need to verify your email link before you can log in (Google sign-in is verified by Google).",
+      "Sellers connect a Stripe account to receive payouts for completed sales.",
       "One account per person. Extra accounts used to inflate bids on your own listings will be closed.",
     ],
   },
@@ -40,12 +41,13 @@ const SECTIONS = [
   {
     no: "04",
     eyebrow: "Once the gavel falls",
-    title: "Seller shipping",
+    title: "Seller shipping & pickup",
     points: [
-      "All lots ship via FedEx within 5 to 10 business days of payment, with valid tracking — every time.",
+      "Shipping orders are sent via FedEx. Sellers must prepare the shipment promptly after payment, with valid tracking/label details where applicable.",
+      "For local pickup orders, buyer and seller coordinate the hand-off using the contact details on file (no FedEx shipping).",
       "Buyer and seller are each responsible for the shipping address and contact number on file being correct — Aucville does not verify or edit this information for either party.",
       "Lost, delayed, or misdelivered packages caused by an incorrect address or contact detail are not Aucville's responsibility — that risk sits with whichever party supplied the wrong information.",
-      "Not shipping a paid order is treated seriously: expect account suspension pending review, and confirmed non-shipment can lead to legal action to recover the buyer's funds and damages.",
+      "Not shipping or not completing a paid order is treated seriously: expect account suspension pending review, and confirmed non-fulfillment can lead to legal action to recover the buyer's funds and damages.",
     ],
   },
   {
@@ -53,9 +55,11 @@ const SECTIONS = [
     eyebrow: "What we keep, what you keep",
     title: "Fees & payout timing",
     points: [
-      "Aucville takes a 7% fee on the final sale price from sellers — only on completed sales.",
-      "Payout lands in your Stripe account 10–20 days after FedEx confirms delivery.",
-      "Stripe's standard processing fees apply on top and are shown before you accept a payout.",
+      "Aucville takes a 7% fee on the product sale price from sellers — only on completed sales. The buyer's shipping charge stays with Aucville to cover FedEx costs and is never part of the seller payout.",
+      "Payouts are released to your connected Stripe account automatically 8 days after payment (for local pickup) or 8 days after the FedEx pickup is scheduled (for shipping), provided the buyer hasn't reported an open issue.",
+      "If the buyer confirms receipt earlier, the payout is released right away. A seller must have completed Stripe onboarding, and the buyer's payment must be successful (not refunded or disputed) before any payout is sent.",
+      "If a payout attempt fails, it is retried automatically by the daily check or manually by Aucville support once the issue is resolved. Aucville may also review and hold or override a payout in cases of disputes or special circumstances.",
+      "Stripe's standard processing fees apply to the payment and are covered by the platform; the seller receives the product amount minus the 7% platform fee.",
     ],
   },
   {
@@ -137,22 +141,10 @@ export default function PolicyPage() {
           0%, 100% { opacity: 1; }
           50%       { opacity: 0.35; }
         }
-        @keyframes shimmer {
-          0%   { background-position: -200% 0; }
-          100% { background-position: 200% 0; }
-        }
-
         .policy-page {
           background: #ffffff;
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
           min-height: 100vh;
-        }
-
-        .accent-bar {
-          height: 3px;
-          background: linear-gradient(90deg, #0f4527 0%, #1a7a48 50%, #52B788 100%);
-          background-size: 200% 100%;
-          animation: shimmer 6s linear infinite;
         }
 
         .live-dot {
@@ -352,13 +344,11 @@ export default function PolicyPage() {
         .policy-cta:disabled { opacity: 0.4; cursor: not-allowed; }
 
         @media (prefers-reduced-motion: reduce) {
-          .accent-bar, .live-dot { animation: none; }
+          .live-dot { animation: none; }
         }
       `}</style>
       <Navbar/>
       <div className="policy-page" ref={heroRef}>
-
-        <div className="accent-bar" />
 
         <div className="policy-hero">
           <div className="policy-eyebrow-top"><span className="live-dot" />Read before you sign up</div>
@@ -366,7 +356,7 @@ export default function PolicyPage() {
             The rules of<br /><em>Aucville</em>
           </h1>
           <p className="policy-subtext">
-            Seven short sections covering how bidding, FedEx shipping, and getting paid
+            Seven short sections covering how bidding, pickup or FedEx shipping, and getting paid
             actually work on Aucville — for buyers and sellers alike.
           </p>
         </div>
@@ -396,8 +386,8 @@ export default function PolicyPage() {
             <div className="policy-footer-title">One thing before you go</div>
             <p className="policy-footer-text">
               Creating an account means you accept all seven sections above —
-              including FedEx shipping via the address and contact info you provide,
-              the 7% seller fee, and the 10–20 day payout window.
+              including email verification before login, pickup or FedEx shipping via the details you provide,
+              the 7% seller fee, and the 8-day automatic payout window.
             </p>
             <label className="agree-row">
               <input

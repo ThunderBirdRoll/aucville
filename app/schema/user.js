@@ -34,6 +34,10 @@ const userSchema = new mongoose.Schema(
     // password reset (token is stored hashed, never in plain text)
     resetToken: { type: String, default: null },
     resetTokenExpiry: { type: Date, default: null },
+    // email verification (token is stored hashed, never in plain text)
+    emailVerified: { type: Date, default: null },
+    verificationToken: { type: String, default: null },
+    verificationTokenExpiry: { type: Date, default: null },
 },
 {
     timestamps: true,

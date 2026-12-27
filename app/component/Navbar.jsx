@@ -62,17 +62,17 @@ export default function Navbar() {
           padding: 0 clamp(16px, 4vw, 40px);
           gap: 12px;
           font-family: 'Inter', 'Helvetica Neue', sans-serif;
-          background: rgba(255,255,255,0.86);
+          background: rgba(255,255,255,0.90);
           backdrop-filter: blur(18px) saturate(160%);
           -webkit-backdrop-filter: blur(18px) saturate(160%);
-          border-bottom: 1px solid rgba(10,31,20,0.07);
-          transition: background .25s ease, box-shadow .25s ease, border-color .25s ease;
+          border-bottom: 1px solid transparent;
+          box-shadow: 0 1px 6px rgba(10,31,20,0.05);
+          transition: background .25s ease, box-shadow .25s ease;
           overflow: visible; /* keep dropdown from being clipped */
         }
         .topbar.scrolled {
-          background: rgba(255,255,255,0.96);
-          border-bottom-color: rgba(26,122,72,0.18);
-          box-shadow: 0 8px 30px rgba(10,31,20,0.06);
+          background: rgba(255,255,255,0.97);
+          box-shadow: 0 6px 20px rgba(10,31,20,0.07);
         }
 
         /* ── Logo ── */

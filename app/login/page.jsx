@@ -41,6 +41,7 @@ export default function LoginPage() {
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -48,6 +49,7 @@ export default function LoginPage() {
 
   async function handleLogin(e) {
     e.preventDefault();
+    setError("");
     setLoading(true);
 
     try {
@@ -58,13 +60,18 @@ export default function LoginPage() {
       });
 
       if (res?.error) {
-        alert("Invalid credentials");
+        const msg = String(res.error || "");
+        if (msg.toLowerCase().includes("verify")) {
+          setError("Please verify your email before logging in. Check your inbox for the verification link.");
+        } else {
+          setError("Invalid email or password.");
+        }
         return;
       }
 
       router.push("/");
     } catch (err) {
-      alert("Login failed");
+      setError("Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -272,6 +279,17 @@ export default function LoginPage() {
             cursor: pointer;
           }
 
+          .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 12.5px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+          }
+
           /* Small phones */
           @media (max-width: 380px) {
             .card {
@@ -305,6 +323,8 @@ export default function LoginPage() {
         <form className="card" onSubmit={handleLogin}>
           <div className="title">Welcome Back</div>
           <div className="subtitle">Login to continue bidding</div>
+
+          {error && <div className="error">{error}</div>}
 
           <input
             className="input"
